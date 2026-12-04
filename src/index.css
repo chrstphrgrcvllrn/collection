@@ -1,0 +1,70 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f6f7f9, #111214);
+  --surface: light-dark(#fff, #1c1d21);
+  --text: light-dark(#16181d, #f1f2f4);
+  --muted: light-dark(#5b616e, #a2a7b3);
+  --accent: light-dark(#2563eb, #8ea2ff);
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  background: var(--bg);
+  color: var(--text);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+main {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 64px 20px;
+}
+
+.intro {
+  color: var(--muted);
+  margin-bottom: 32px;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+}
+
+a {
+  display: block;
+  height: 100%;
+  padding: 20px;
+  border-radius: 12px;
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.15s;
+}
+
+a:hover {
+  transform: translateY(-2px);
+}
+
+a:focus-visible {
+  outline: 2px solid var(--accent);
+}
+
+h2 {
+  font-size: 1.05rem;
+  margin-bottom: 6px;
+}
+
+h2 span,
+a:hover h2 {
+  color: var(--accent);
+}
+
+a p {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
