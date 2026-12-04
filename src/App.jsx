@@ -1,22 +1,124 @@
+import { useEffect, useRef, useState } from 'react'
+import Icon from './Icon'
 import { tools } from './tools'
 
+const categories = ['All', ...new Set(tools.map((tool) => tool.category))]
+
 export default function App() {
+  const [query, setQuery] = useState('')
+  const [category, setCategory] = useState('All')
+  const searchRef = useRef(null)
+  const [theme, setTheme] = useState(
+    () =>
+      document.documentElement.dataset.theme ??
+      (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
+  )
+  const nextTheme = theme === 'dark' ? 'light' : 'dark'
+
+  const toggleTheme = () => {
+    document.documentElement.dataset.theme = nextTheme
+    try {
+      localStorage.setItem('theme', nextTheme)
+    } catch {
+      // storage blocked: the choice lasts until reload
+    }
+    setTheme(nextTheme)
+  }
+
+  // Press "/" to jump to search
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if (event.key !== '/' || document.activeElement === searchRef.current) return
+      event.preventDefault()
+      searchRef.current.focus()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
+
+  const term = query.trim().toLowerCase()
+  const visible = tools.filter(
+    (tool) =>
+      (category === 'All' || tool.category === category) &&
+      `${tool.name} ${tool.description} ${tool.category}`.toLowerCase().includes(term),
+  )
+
+  const reset = () => {
+    setQuery('')
+    setCategory('All')
+  }
+
   return (
     <main>
-      <h1>My Tools</h1>
-      <p className="intro">A collection of the tools I use.</p>
-      <ul>
-        {tools.map((tool) => (
-          <li key={tool.url}>
-            <a href={tool.url} target="_blank" rel="noreferrer">
-              <h2>
-                {tool.name} <span aria-hidden="true">↗</span>
-              </h2>
-              <p>{tool.description}</p>
-            </a>
-          </li>
-        ))}
-      </ul>
+      <div className="controls">
+        <label className="search">
+          <Icon name="search" />
+          <input
+            ref={searchRef}
+            type="search"
+            placeholder="Search tools"
+            aria-label="Search tools"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+          <kbd>/</kbd>
+        </label>
+        <div className="filters" role="group" aria-label="Filter by category">
+          {categories.map((name) => (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={category === name}
+              onClick={() => setCategory(name)}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          className="theme"
+          onClick={toggleTheme}
+          aria-label={`Switch to ${nextTheme} mode`}
+          title={`Switch to ${nextTheme} mode`}
+        >
+          <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
+        </button>
+      </div>
+
+      {visible.length > 0 ? (
+        <ul>
+          {visible.map((tool) => (
+            <li key={tool.url} style={{ '--tool': tool.color }}>
+              <a className="card" href={tool.url} target="_blank" rel="noreferrer">
+                <img
+                  className="shot"
+                  src={`${import.meta.env.BASE_URL}shots/${tool.shot}.jpg`}
+                  alt=""
+                  width="800"
+                  height="500"
+                  loading="lazy"
+                />
+                <div className="body">
+                  <span className="open">
+                    <Icon name="arrow" />
+                  </span>
+                  <h2>{tool.name}</h2>
+                  <p>{tool.description}</p>
+                  <span className="tag">{tool.category}</span>
+                </div>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div className="empty">
+          <p>No tools match your search.</p>
+          <button type="button" onClick={reset}>
+            Show all tools
+          </button>
+        </div>
+      )}
     </main>
   )
 }
