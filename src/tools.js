@@ -57,4 +57,12 @@ export const tools = [
     description: 'Paste a CSS rule and upload its image to get converted output CSS.',
     url: 'https://chrstphrgrcvllrn.github.io/image-translate-converter/',
   },
+  {
+    name: 'Focal Point',
+    category: 'Media',
+    color: '#d9a400',
+    shot: 'focal',
+    description: 'See and compare how images are positioned and cropped across ad sizes before output.',
+    url: 'https://chrstphrgrcvllrn.github.io/focal-point/',
+  },
 ]
