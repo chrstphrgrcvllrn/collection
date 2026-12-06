@@ -73,4 +73,12 @@ export const tools = [
     description: 'Add up banner file sizes per ad size and flag campaigns over the warning and limit.',
     url: 'https://chrstphrgrcvllrn.github.io/total-image-size/',
   },
+  {
+    name: 'Markdown Viewer',
+    category: 'Code',
+    color: '#f97316',
+    shot: 'markdown',
+    description: 'Read Markdown files and folders as pages, with an outline, font choices and light or dark mode.',
+    url: 'https://chrstphrgrcvllrn.github.io/markdown-viewer/',
+  },
 ]
