@@ -1,4 +1,4 @@
-# My Tools
+# Tools for developers, by the developer
 
 A list of the tools I use.
 
