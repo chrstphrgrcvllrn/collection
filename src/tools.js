@@ -89,4 +89,12 @@ export const tools = [
     description: 'Jot notes in side-by-side blocks with links, lists, checklists and a calendar, saved in your browser.',
     url: 'https://chrstphrgrcvllrn.github.io/notes/',
   },
+  {
+    name: 'Export Name Checker',
+    category: 'Media',
+    color: '#ec4899',
+    shot: 'names',
+    description: 'Check uploaded image names against a pasted list and see what matches, what is missing and what is extra.',
+    url: 'https://chrstphrgrcvllrn.github.io/export-name-checker/',
+  },
 ]
