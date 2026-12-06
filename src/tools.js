@@ -81,4 +81,12 @@ export const tools = [
     description: 'Read Markdown files and folders as pages, with an outline, font choices and light or dark mode.',
     url: 'https://chrstphrgrcvllrn.github.io/markdown-viewer/',
   },
+  {
+    name: 'LinkPad Notes',
+    category: 'Code',
+    color: '#eab308',
+    shot: 'notes',
+    description: 'Jot notes in side-by-side blocks with links, lists, checklists and a calendar, saved in your browser.',
+    url: 'https://chrstphrgrcvllrn.github.io/notes/',
+  },
 ]
