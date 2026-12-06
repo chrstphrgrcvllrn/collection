@@ -65,4 +65,12 @@ export const tools = [
     description: 'See and compare how images are positioned and cropped across ad sizes before output.',
     url: 'https://chrstphrgrcvllrn.github.io/focal-point/',
   },
+  {
+    name: 'Total Image Size',
+    category: 'Media',
+    color: '#0ea5e9',
+    shot: 'total',
+    description: 'Add up banner file sizes per ad size and flag campaigns over the warning and limit.',
+    url: 'https://chrstphrgrcvllrn.github.io/total-image-size/',
+  },
 ]
