@@ -27,7 +27,7 @@ const DEFAULTS = {
   hide: "yes",                                            // hide text, logo and CTA layers
   keywords: "logo, device_mark, rectangle 1, shim, cta, button",
   name: "{doc}-f{n}-{size}",                              // {doc} PSD name, {n} frame number, {size} banner size
-  minQuality: 30,                                         // never go below this (Export As treats 0 like 90, so keep it above 5)
+  minQuality: 1,                                          // lowest quality allowed (1 = smallest files; Export As treats 0 like 90, so never use 0)
   srgb: "yes",                                            // convert to sRGB when exporting
   doc: "",                                                // document name to export (default: the active one)
   all: "no",                                              // "yes" = every open document, otherwise only the active one
@@ -44,7 +44,7 @@ for (let i = 0; i < argv.length; i++) {
   if (m[1] === "all" && (i + 1 >= argv.length || argv[i + 1].startsWith("--"))) { opt.all = "yes"; continue; }
   opt[m[1]] = argv[++i];
 }
-opt.kb = Number(opt.kb); opt.scale = Number(opt.scale); opt.minQuality = Math.max(5, Number(opt.minQuality));
+opt.kb = Number(opt.kb); opt.scale = Number(opt.scale); opt.minQuality = Math.max(1, Number(opt.minQuality));
 if (opt.out) opt.out = resolve(opt.out.replace(/^~(?=$|\/)/, homedir()));
 
 const HELPER = join(dirname(fileURLToPath(import.meta.url)), "export-as-helper.jsx");
@@ -100,7 +100,7 @@ function parseRules(text) {
 // ---------- one PSD ----------
 async function exportDoc(docName) {
   const base = docBase(docName);
-  const prep = ps("prepare", docName, opt.scale, opt.hide, opt.keywords);
+  let prep = ps("prepare", docName, opt.scale, opt.hide, opt.keywords);
   if (prep === "NOFRAMES") return `${base}: no frames found (is there anything transparent between them?)`;
   const [, psdDir, sizeList] = prep.split("\t");
   const sizes = sizeList.split(",");
@@ -112,20 +112,32 @@ async function exportDoc(docName) {
   attempts.clear();
 
   try {
+    // The size rule is looked up by the banner size, so it still matches when the scale is not 50
+    // (a 600x1200 export at 100% uses the "300x600" rule).
     const rules = parseRules(opt.rules);
-    const targetKB = rules[sizes[0]] !== undefined ? rules[sizes[0]] : opt.kb;
+    const [w0, h0] = sizes[0].split("x").map(Number);
+    const bannerKey = `${Math.round((w0 * 50) / opt.scale)}x${Math.round((h0 * 50) / opt.scale)}`;
+    const targetKB = rules[sizes[0]] !== undefined ? rules[sizes[0]] : rules[bannerKey] !== undefined ? rules[bannerKey] : opt.kb;
     const target = targetKB * 1024;
-    const fits = (sz) => (opt.mode === "each" ? sz.every((b) => b <= target) : sz.reduce((a, b) => a + b, 0) <= target);
+    const each = opt.mode === "each";
+    const fits = (sz) => (each ? sz.every((b) => b <= target) : sz.reduce((a, b) => a + b, 0) <= target);
 
-    // highest quality that fits (binary search between the minimum and 100)
-    let best = -1, lo = opt.minQuality, hi = 100;
-    if (fits(await exportAll(100, count, work))) best = 100;
-    else while (lo <= hi) {
-      const mid = Math.floor((lo + hi) / 2);
-      if (fits(await exportAll(mid, count, work))) { best = mid; lo = mid + 1; } else hi = mid - 1;
+    // 1. Does it fit at the LOWEST allowed quality? (pixel size is never changed)
+    const sz = await exportAll(opt.minQuality, count, work);
+    const fitsAtMin = fits(sz);
+
+    // 2. Highest quality that fits (binary search between the minimum and 100).
+    const wd = work;
+    let best = fitsAtMin ? opt.minQuality : -1, lo = opt.minQuality + 1, hi = 100;
+    if (fitsAtMin) {
+      if (fits(await exportAll(100, count, wd))) best = 100;
+      else while (lo <= hi) {
+        const mid = Math.floor((lo + hi) / 2);
+        if (fits(await exportAll(mid, count, wd))) { best = mid; lo = mid + 1; } else hi = mid - 1;
+      }
     }
     const q = best >= 0 ? best : opt.minQuality;
-    const finalSizes = await exportAll(q, count, work);
+    const finalSizes = await exportAll(q, count, wd);
 
     // move the winning files into place with their real names
     for (let j = 0; j < count; j++) {
@@ -134,8 +146,8 @@ async function exportDoc(docName) {
     }
     const parts = finalSizes.map((b, j) => `f${j + 1} ${kbText(b)}`);
     const total = finalSizes.reduce((a, b) => a + b, 0);
-    return `${base} [${sizes[0]}, ${count} frames]: ${parts.join(", ")} | total ${kbText(total)} | target ${targetKB} KB ${opt.mode === "each" ? "each" : "total"} | quality ${q} | ` +
-      (best >= 0 ? "FITS" : `OVER TARGET (quality ${opt.minQuality} is the minimum)`) + " | Export As";
+    return `${base} [${sizes[0]}, ${count} frames]: ${parts.join(", ")} | total ${kbText(total)} | target ${targetKB} KB ${each ? "each" : "total"} | quality ${q} | ` +
+      (best >= 0 ? "FITS" : `OVER TARGET (even quality ${opt.minQuality} is too big)`) + " | Export As";
   } finally {
     rmSync(work, { recursive: true, force: true }); // only the temporary folder this run created
     ps("cleanup", docName);

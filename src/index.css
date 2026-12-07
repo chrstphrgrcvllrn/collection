@@ -503,6 +503,8 @@ h2 {
 }
 
 .script .steps button {
+  display: block;
+  width: 100%;
   height: auto;
   padding: 2px 0;
   border: 0;
@@ -565,4 +567,89 @@ h2 {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+}
+
+/* ---------- copyable commands ---------- */
+.commands {
+  display: grid;
+  gap: 10px;
+}
+
+.command {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.command-label {
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.command-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.command-row pre {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.script .copy {
+  flex: none;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+}
+
+.script details .command-row {
+  margin: 10px 16px;
+}
+
+.script details .command-row pre {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+}
+
+/* ---------- code colours ---------- */
+:root {
+  --tok-command: light-dark(#8250df, #d2a8ff);
+  --tok-flag: light-dark(#0550ae, #79c0ff);
+  --tok-string: light-dark(#116329, #7ee787);
+  --tok-number: light-dark(#953800, #ffa657);
+  --tok-path: light-dark(#0b6e7a, #56d4dd);
+}
+
+.tok-command {
+  color: var(--tok-command);
+  font-weight: 600;
+}
+
+.tok-flag {
+  color: var(--tok-flag);
+}
+
+.tok-string {
+  color: var(--tok-string);
+}
+
+.tok-number {
+  color: var(--tok-number);
+}
+
+.tok-path {
+  color: var(--tok-path);
 }

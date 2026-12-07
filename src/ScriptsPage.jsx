@@ -1,9 +1,63 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import AppBadge from './AppBadge'
 import Icon from './Icon'
 import { scripts } from './scripts'
 
 const asset = (path) => `${import.meta.env.BASE_URL}${path}`
+
+// Colours a shell command: command names, flags, quoted strings, numbers and file paths.
+const tokenPattern =
+  /("[^"]*"|'[^']*')|(--[A-Za-z]+|(?<![\w-])-[A-Za-z]\b)|(\b\d+(?:\.\d+)?\b)|(~\/[^\s"']*|[\w./-]+\.(?:mjs|jsx))|(\b(?:node|osascript|cd)\b)/g
+const tokenClasses = ['', 'tok-string', 'tok-flag', 'tok-number', 'tok-path', 'tok-command']
+
+function Code({ code }) {
+  const parts = []
+  let last = 0
+  for (const match of code.matchAll(tokenPattern)) {
+    if (match.index > last) parts.push(code.slice(last, match.index))
+    const group = match.findIndex((value, i) => i > 0 && value !== undefined)
+    parts.push(
+      <span key={match.index} className={tokenClasses[group]}>
+        {match[0]}
+      </span>,
+    )
+    last = match.index + match[0].length
+  }
+  if (last < code.length) parts.push(code.slice(last))
+  return <code>{parts}</code>
+}
+
+function CopyButton({ text }) {
+  const [copied, setCopied] = useState(false)
+  const timer = useRef(null)
+
+  useEffect(() => () => clearTimeout(timer.current), [])
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text)
+    } catch {
+      // clipboard blocked (for example on plain http): fall back to a hidden textarea
+      const area = document.createElement('textarea')
+      area.value = text
+      area.style.position = 'fixed'
+      area.style.opacity = '0'
+      document.body.appendChild(area)
+      area.select()
+      document.execCommand('copy')
+      area.remove()
+    }
+    setCopied(true)
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => setCopied(false), 1800)
+  }
+
+  return (
+    <button type="button" className="copy" onClick={copy}>
+      <span aria-live="polite">{copied ? 'Copied' : 'Copy'}</span>
+    </button>
+  )
+}
 
 function Walkthrough({ script }) {
   const videoRef = useRef(null)
@@ -130,6 +184,39 @@ function ScriptDetail({ script }) {
               <p className="note">{script.safety}</p>
             </section>
 
+            <section>
+              <h2>Default settings</h2>
+              <dl>
+                {script.defaults.map((item) => (
+                  <div key={item.label}>
+                    <dt>{item.label}</dt>
+                    <dd>{item.value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="note">{script.defaultsNote}</p>
+            </section>
+
+            {script.commands && (
+              <section>
+                <h2>{script.commandsTitle ?? 'Copy a command'}</h2>
+                <div className="commands">
+                  {script.commands.map((command) => (
+                    <div key={command.label} className="command">
+                      <span className="command-label">{command.label}</span>
+                      <div className="command-row">
+                        <pre>
+                          <Code code={command.code} />
+                        </pre>
+                        <CopyButton text={command.code} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                {script.commandsNote && <p className="note">{script.commandsNote}</p>}
+              </section>
+            )}
+
             <details>
               <summary>{script.settingsTitle ?? 'All settings'}</summary>
               <dl>
@@ -142,14 +229,19 @@ function ScriptDetail({ script }) {
               </dl>
             </details>
 
-            <details>
-              <summary>{script.batch.title ?? 'Run it from Terminal'}</summary>
-              <p>{script.batch.intro}</p>
-              <pre>
-                <code>{script.batch.code}</code>
-              </pre>
-              <p>{script.batch.after}</p>
-            </details>
+            {script.batch && (
+              <details>
+                <summary>{script.batch.title ?? 'Run it from Terminal'}</summary>
+                <p>{script.batch.intro}</p>
+                <div className="command-row">
+                  <pre>
+                    <Code code={script.batch.code} />
+                  </pre>
+                  <CopyButton text={script.batch.code} />
+                </div>
+                <p>{script.batch.after}</p>
+              </details>
+            )}
 
             <details>
               <summary>Troubleshooting</summary>

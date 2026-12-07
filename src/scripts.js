@@ -1,5 +1,21 @@
 // Add a new script by adding an entry here (it becomes a card on the Scripts tab) and
 // putting its file in public/scripts/ and its card image in public/shots/.
+// Defaults shared by both scripts. Only the lowest JPG quality differs (30 vs 1).
+const sharedDefaults = [
+  { label: 'File size target', value: '85 KB' },
+  { label: 'Size', value: '50%: 2x frames export at 1x' },
+  { label: 'Per-size targets', value: '135 KB for 300x250, 300x600 and 970x250' },
+  { label: 'Target counts', value: 'All frames added up' },
+  { label: 'Hide text, logo and CTA', value: 'Yes' },
+  { label: 'Output', value: '"frames" folder next to the PSD' },
+]
+
+const withQuality = (value) => {
+  const rows = [...sharedDefaults]
+  rows.splice(2, 0, { label: 'JPG quality', value })
+  return rows
+}
+
 export const scripts = [
   {
     id: 'frames-export',
@@ -63,6 +79,8 @@ export const scripts = [
       after:
         'Arguments, in order: output folder, default target KB, per-size targets, total or each, hide layers yes/no, scale %, file name template, every open document yes/no. macOS asks once to let Terminal control Photoshop.',
     },
+    defaults: withQuality('Starts at 100, lowers until it fits. Never below 30'),
+    defaultsNote: 'Change them in the dialog, or at the top of the .jsx file (CONFIG).',
     safety: 'Your PSD is never saved or changed.',
     trouble: [
       [
@@ -116,7 +134,10 @@ export const scripts = [
     settings: [
       ['--out', 'Where the JPGs go. Default: a "frames" folder next to the PSD.'],
       ['--kb', 'File-size target used when no per-size rule matches. Default 85.'],
-      ['--rules', 'WxH=KB pairs, for example "300x250=135, 970x250=135".'],
+      [
+        '--rules',
+        'WxH=KB pairs, for example "300x250=135, 970x250=135". Also matches at other scales: a 600x1200 export at 100 uses the 300x600 rule.',
+      ],
       ['--mode', '"total" (all frames added up) or "each" (every frame).'],
       ['--scale', '50 turns 2x frames into 1x banner size. Use 100 to keep the PSD pixels.'],
       [
@@ -124,7 +145,10 @@ export const scripts = [
         '"yes" exports the background only. Hides text, plus layers named like --keywords.',
       ],
       ['--name', 'File name. Tokens: {doc}, {n}, {size}.'],
-      ['--minQuality', 'Lowest JPG quality it will use. Never below 5. Default 30.'],
+      [
+        '--minQuality',
+        'Lowest JPG quality it will use. Never below 1. Default 1 (smallest files).',
+      ],
       ['--srgb', '"yes" converts to sRGB when exporting.'],
       ['--doc, --all', 'Export a specific open PSD by name, or every open PSD.'],
     ],
@@ -145,15 +169,56 @@ export const scripts = [
         height: 400,
       },
     ],
-    batch: {
-      title: 'More command examples',
-      intro: 'All options are optional. Run them from the folder that holds the two files.',
-      code: `node export-frames-export-as.mjs --kb 100 --rules "300x250=135" --out ~/Desktop/frames
-node export-frames-export-as.mjs --doc "MyBanner.psd"
-node export-frames-export-as.mjs --all`,
-      after:
-        'macOS asks once to let Terminal control Photoshop (System Settings > Privacy & Security > Automation).',
-    },
+    commandsTitle: 'Copy a command',
+    commandsNote:
+      'Run these from the folder that holds the two files. Add --out ~/Desktop/frames to choose where the JPGs go.',
+    commands: [
+      {
+        label: 'Default settings, written out as flags',
+        code: `node export-frames-export-as.mjs --kb 85 --rules "300x250=135, 300x600=135, 970x250=135" --mode total --scale 50 --hide yes --keywords "logo, device_mark, rectangle 1, shim, cta, button" --name "{doc}-f{n}-{size}" --minQuality 1 --srgb yes`,
+      },
+      {
+        label: 'Run with the defaults (the same thing, shorter)',
+        code: 'node export-frames-export-as.mjs',
+      },
+      {
+        label: 'Keep the PSD pixels (no scaling)',
+        code: 'node export-frames-export-as.mjs --scale 100',
+      },
+      {
+        label: 'A different file size target',
+        code: 'node export-frames-export-as.mjs --kb 100',
+      },
+      {
+        label: 'Every frame must fit its own target',
+        code: 'node export-frames-export-as.mjs --mode each --kb 40',
+      },
+      {
+        label: 'Keep text, logo and CTA in the export',
+        code: 'node export-frames-export-as.mjs --hide no',
+      },
+      {
+        label: 'Keep quality from dropping below 30',
+        code: 'node export-frames-export-as.mjs --minQuality 30',
+      },
+      {
+        label: 'Pick the output folder',
+        code: 'node export-frames-export-as.mjs --out ~/Desktop/frames',
+      },
+      {
+        label: 'One open PSD by name',
+        code: 'node export-frames-export-as.mjs --doc "MyBanner.psd"',
+      },
+      {
+        label: 'Every open PSD',
+        code: 'node export-frames-export-as.mjs --all',
+      },
+    ],
+    defaults: withQuality(
+      'Starts at 100, lowers until it fits. Down to 1 if needed; the pixel size is never changed',
+    ),
+    defaultsNote:
+      'Change them with options such as --kb, --scale and --minQuality, or at the top of the .mjs file (DEFAULTS).',
     safety:
       'Your PSD is left alone. It makes temporary documents named __ef and closes them afterwards. Do not click around in Photoshop while it runs.',
     trouble: [
@@ -167,7 +232,7 @@ node export-frames-export-as.mjs --all`,
       ],
       [
         'Result says OVER TARGET',
-        'The frames are still too big at the lowest quality. Shrink the frames or simplify the artwork.',
+        'The frames are still too big even at quality 1, the lowest Export As can make. Shrink the frames or simplify the artwork.',
       ],
       [
         'It is slow',
