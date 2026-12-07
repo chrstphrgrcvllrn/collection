@@ -72,14 +72,17 @@ async function waitForFile(file, timeoutMs = 60000) {
 }
 
 // Export every frame at quality q into its own folder. Returns the byte sizes.
+const log = (m) => console.log(m);
 const attempts = new Map(); // quality -> { dir, sizes }
 async function exportAll(q, count, work) {
   if (attempts.has(q)) return attempts.get(q).sizes;
   const dir = join(work, `q${q}`); mkdirSync(dir, { recursive: true });
   const sizes = [];
   for (let j = 0; j < count; j++) {
+    if (!j) process.stdout.write(`  quality ${String(q).padStart(3)}: `);
     ps("export", `__ef${j + 1}`, `f${j + 1}`, q, dir, opt.srgb);
     sizes.push(await waitForFile(join(dir, `f${j + 1}.jpg`)));
+    process.stdout.write(`${j ? " " : ""}f${j + 1} ${kbText(sizes[j])}`);
   }
   attempts.set(q, { dir, sizes });
   return sizes;
@@ -100,11 +103,13 @@ function parseRules(text) {
 // ---------- one PSD ----------
 async function exportDoc(docName) {
   const base = docBase(docName);
+  log(`\n${base}: preparing frames in Photoshop (finding frames, hiding layers, cropping)...`);
   let prep = ps("prepare", docName, opt.scale, opt.hide, opt.keywords);
   if (prep === "NOFRAMES") return `${base}: no frames found (is there anything transparent between them?)`;
   const [, psdDir, sizeList] = prep.split("\t");
   const sizes = sizeList.split(",");
   const count = sizes.length;
+  log(`${base}: found ${count} frame${count === 1 ? "" : "s"} (${sizes[0]} each)`);
   const outDir = opt.out || (psdDir ? join(psdDir, "frames") : join(homedir(), "Desktop", "frames"));
   mkdirSync(outDir, { recursive: true });
   const work = join(outDir, `.export-as-work-${process.pid}`);
@@ -120,7 +125,13 @@ async function exportDoc(docName) {
     const targetKB = rules[sizes[0]] !== undefined ? rules[sizes[0]] : rules[bannerKey] !== undefined ? rules[bannerKey] : opt.kb;
     const target = targetKB * 1024;
     const each = opt.mode === "each";
-    const fits = (sz) => (each ? sz.every((b) => b <= target) : sz.reduce((a, b) => a + b, 0) <= target);
+    const fits = (sz) => {
+      const ok = each ? sz.every((b) => b <= target) : sz.reduce((a, b) => a + b, 0) <= target;
+      if (loggedFor !== sz) { loggedFor = sz; log(`  = ${kbText(sz.reduce((a, b) => a + b, 0))} total  ${ok ? "fits" : "too big"}`); }
+      return ok;
+    };
+    let loggedFor = null;
+    log(`  target ${targetKB} KB ${each ? "per frame" : "for all frames added up"}; searching for the highest quality that fits...`);
 
     // 1. Does it fit at the LOWEST allowed quality? (pixel size is never changed)
     const sz = await exportAll(opt.minQuality, count, work);
@@ -139,6 +150,7 @@ async function exportDoc(docName) {
     const q = best >= 0 ? best : opt.minQuality;
     const finalSizes = await exportAll(q, count, wd);
 
+    log(`  -> using quality ${q}; saving files...`);
     // move the winning files into place with their real names
     for (let j = 0; j < count; j++) {
       const name = opt.name.replace(/\{doc\}/g, base).replace(/\{n\}/g, String(j + 1)).replace(/\{size\}/g, sizes[j]);
@@ -157,6 +169,7 @@ async function exportDoc(docName) {
 
 // ---------- main ----------
 let lastOut = "";
+log("Connecting to Photoshop...");
 const names = ps("list").split("\t").filter(Boolean);
 if (!names.length) { console.error("Open a PSD in Photoshop first."); process.exit(1); }
 let docs = names;
@@ -170,5 +183,5 @@ for (const d of docs) {
   catch (e) { lines.push(`${docBase(d)}: FAILED - ${e.message}`); try { ps("cleanup", d); } catch {} }
 }
 const text = lines.join("\n");
-console.log(text);
+console.log("\n=== RESULT ===\n" + text);
 if (lastOut) writeFileSync(join(lastOut, "export-log.txt"), text + "\n");
