@@ -1,18 +1,18 @@
 // Add a new script by adding an entry here (it becomes a card on the Scripts tab) and
 // putting its file in public/scripts/ and its card image in public/shots/.
-// Defaults shared by both scripts. Only the lowest JPG quality differs (30 vs 1).
+// Defaults shared by both scripts. Size and the lowest JPG quality differ between the two scripts.
 const sharedDefaults = [
   { label: 'File size target', value: '85 KB' },
-  { label: 'Size', value: '50%: 2x frames export at 1x' },
   { label: 'Per-size targets', value: '135 KB for 300x250, 300x600 and 970x250' },
   { label: 'Target counts', value: 'All frames added up' },
   { label: 'Hide text, logo and CTA', value: 'Yes' },
   { label: 'Output', value: '"frames" folder next to the PSD' },
 ]
 
-const withQuality = (value) => {
+const withSizeAndQuality = (size, quality) => {
   const rows = [...sharedDefaults]
-  rows.splice(2, 0, { label: 'JPG quality', value })
+  rows.splice(1, 0, { label: 'Size', value: size })
+  rows.splice(2, 0, { label: 'JPG quality', value: quality })
   return rows
 }
 
@@ -79,7 +79,10 @@ export const scripts = [
       after:
         'Arguments, in order: output folder, default target KB, per-size targets, total or each, hide layers yes/no, scale %, file name template, every open document yes/no. macOS asks once to let Terminal control Photoshop.',
     },
-    defaults: withQuality('Starts at 100, lowers until it fits. Never below 30'),
+    defaults: withSizeAndQuality(
+      '50%: 2x frames export at 1x',
+      'Starts at 100, lowers until it fits. Never below 30',
+    ),
     defaultsNote: 'Change them in the dialog, or at the top of the .jsx file (CONFIG).',
     safety: 'Your PSD is never saved or changed.',
     trouble: [
@@ -139,7 +142,10 @@ export const scripts = [
         'WxH=KB pairs, for example "300x250=135, 970x250=135". Also matches at other scales: a 600x1200 export at 100 uses the 300x600 rule.',
       ],
       ['--mode', '"total" (all frames added up) or "each" (every frame).'],
-      ['--scale', '50 turns 2x frames into 1x banner size. Use 100 to keep the PSD pixels.'],
+      [
+        '--scale',
+        'Default 100 keeps the PSD pixels. Use 50 to turn 2x frames into 1x banner size.',
+      ],
       [
         '--hide',
         '"yes" exports the background only. Hides text, plus layers named like --keywords.',
@@ -175,15 +181,15 @@ export const scripts = [
     commands: [
       {
         label: 'Default settings, written out as flags',
-        code: `node export-frames-export-as.mjs --kb 85 --rules "300x250=135, 300x600=135, 970x250=135" --mode total --scale 50 --hide yes --keywords "logo, device_mark, rectangle 1, shim, cta, button" --name "{doc}-f{n}-{size}" --minQuality 1 --srgb yes`,
+        code: `node export-frames-export-as.mjs --kb 85 --rules "300x250=135, 300x600=135, 970x250=135" --mode total --scale 100 --hide yes --keywords "logo, device_mark, rectangle 1, shim, cta, button" --name "{doc}-f{n}-{size}" --minQuality 1 --srgb yes`,
       },
       {
         label: 'Run with the defaults (the same thing, shorter)',
         code: 'node export-frames-export-as.mjs',
       },
       {
-        label: 'Keep the PSD pixels (no scaling)',
-        code: 'node export-frames-export-as.mjs --scale 100',
+        label: 'Halve 2x frames to banner size',
+        code: 'node export-frames-export-as.mjs --scale 50',
       },
       {
         label: 'A different file size target',
@@ -214,7 +220,8 @@ export const scripts = [
         code: 'node export-frames-export-as.mjs --all',
       },
     ],
-    defaults: withQuality(
+    defaults: withSizeAndQuality(
+      '100%: the PSD pixels are kept',
       'Starts at 100, lowers until it fits. Down to 1 if needed; the pixel size is never changed',
     ),
     defaultsNote:
