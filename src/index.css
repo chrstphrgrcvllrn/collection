@@ -455,3 +455,75 @@ h2 {
   display: block;
   width: max-content;
 }
+
+.script details {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.script summary {
+  padding: 14px 16px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.script details > :not(summary) {
+  margin: 0 16px 16px;
+}
+
+.script details dl {
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.script details dl > div {
+  padding-inline: 0;
+}
+
+.walkthrough {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.walkthrough video {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #000;
+}
+
+.walkthrough figcaption {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.script .steps button {
+  height: auto;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  text-align: left;
+}
+
+.script .steps button:hover,
+.script .steps .current button {
+  color: var(--text);
+}
+
+.script .steps .current::marker {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.script .steps button:focus-visible {
+  outline: 2px solid #3e63dd;
+  outline-offset: 2px;
+  border-radius: 4px;
+}

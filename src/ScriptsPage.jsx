@@ -1,7 +1,61 @@
+import { useRef, useState } from 'react'
 import Icon from './Icon'
 import { scripts } from './scripts'
 
 const asset = (path) => `${import.meta.env.BASE_URL}${path}`
+
+function Walkthrough({ script }) {
+  const videoRef = useRef(null)
+  const [active, setActive] = useState(0)
+
+  const seek = (at) => {
+    const video = videoRef.current
+    if (!video) return
+    video.currentTime = at
+    video.play().catch(() => {})
+  }
+
+  const onTimeUpdate = (event) => {
+    const time = event.currentTarget.currentTime
+    let index = 0
+    script.steps.forEach((step, i) => {
+      if (time >= step.at) index = i
+    })
+    setActive(index)
+  }
+
+  return (
+    <>
+      {script.video && (
+        <figure className="walkthrough">
+          <video
+            ref={videoRef}
+            controls
+            playsInline
+            preload="metadata"
+            poster={asset(script.video.poster)}
+            src={asset(script.video.src)}
+            onTimeUpdate={onTimeUpdate}
+          />
+          <figcaption>{script.video.note}</figcaption>
+        </figure>
+      )}
+      <ol className="steps">
+        {script.steps.map((step, i) => (
+          <li key={step.text} className={i === active && script.video ? 'current' : undefined}>
+            {script.video ? (
+              <button type="button" onClick={() => seek(step.at)}>
+                {step.text}
+              </button>
+            ) : (
+              step.text
+            )}
+          </li>
+        ))}
+      </ol>
+    </>
+  )
+}
 
 function ScriptCards() {
   return (
@@ -55,27 +109,17 @@ function ScriptDetail({ script }) {
               {script.purpose.map((text) => (
                 <p key={text}>{text}</p>
               ))}
-              <h3>You need</h3>
-              <ul className="plain">
-                {script.needs.map((text) => (
-                  <li key={text}>{text}</li>
-                ))}
-              </ul>
+              <p className="note">{script.needs}</p>
             </section>
 
             <section>
               <h2>How to use it</h2>
-              <ol>
-                {script.steps.map((text) => (
-                  <li key={text}>{text}</li>
-                ))}
-              </ol>
-              <p className="note">{script.tip}</p>
+              <Walkthrough script={script} />
               <p className="note">{script.safety}</p>
             </section>
 
-            <section>
-              <h2>The settings</h2>
+            <details>
+              <summary>All settings</summary>
               <dl>
                 {script.settings.map(([term, text]) => (
                   <div key={term}>
@@ -84,24 +128,19 @@ function ScriptDetail({ script }) {
                   </div>
                 ))}
               </dl>
-            </section>
+            </details>
 
-            <section>
-              <h2>If the target can&rsquo;t be met</h2>
-              <p>{script.limit}</p>
-            </section>
-
-            <section>
-              <h2>Run it from Terminal</h2>
+            <details>
+              <summary>Run it from Terminal</summary>
               <p>{script.batch.intro}</p>
               <pre>
                 <code>{script.batch.code}</code>
               </pre>
               <p>{script.batch.after}</p>
-            </section>
+            </details>
 
-            <section>
-              <h2>Troubleshooting</h2>
+            <details>
+              <summary>Troubleshooting</summary>
               <dl>
                 {script.trouble.map(([term, text]) => (
                   <div key={term}>
@@ -110,7 +149,7 @@ function ScriptDetail({ script }) {
                   </div>
                 ))}
               </dl>
-            </section>
+            </details>
           </div>
 
           <aside className="script-shots" aria-label="Examples">
