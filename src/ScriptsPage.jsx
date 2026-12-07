@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import AppBadge from './AppBadge'
 import Icon from './Icon'
 import { scripts } from './scripts'
 
@@ -63,14 +64,17 @@ function ScriptCards() {
       {scripts.map((script) => (
         <li key={script.id} style={{ '--tool': '#3e63dd' }}>
           <a className="card" href={`#scripts/${script.id}`}>
-            <img
-              className="shot"
-              src={asset(script.thumb)}
-              alt=""
-              width="800"
-              height="500"
-              loading="lazy"
-            />
+            <div className="thumb">
+              <img
+                className="shot"
+                src={asset(script.thumb)}
+                alt=""
+                width="800"
+                height="500"
+                loading="lazy"
+              />
+              <AppBadge app={script.app} />
+            </div>
             <div className="body">
               <span className="open">
                 <Icon name="arrow" />
@@ -96,7 +100,10 @@ function ScriptDetail({ script }) {
         <article key={script.id} className="script" aria-labelledby={script.id}>
           <div className="script-text">
             <header>
-              <span className="tag">{script.app}</span>
+              <span className="app">
+                <AppBadge app={script.app} />
+                {script.app}
+              </span>
               <h1 id={script.id}>{script.name}</h1>
               <p className="lead">{script.summary}</p>
               <a className="download" href={asset(`scripts/${script.file}`)} download>
