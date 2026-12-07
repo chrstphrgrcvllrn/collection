@@ -106,9 +106,14 @@ function ScriptDetail({ script }) {
               </span>
               <h1 id={script.id}>{script.name}</h1>
               <p className="lead">{script.summary}</p>
-              <a className="download" href={asset(`scripts/${script.file}`)} download>
-                Download {script.file}
-              </a>
+              <div className="downloads">
+                {script.files.map((file) => (
+                  <a key={file} className="download" href={asset(`scripts/${file}`)} download>
+                    Download {file}
+                  </a>
+                ))}
+              </div>
+              {script.filesNote && <p className="note">{script.filesNote}</p>}
             </header>
 
             <section>
@@ -126,7 +131,7 @@ function ScriptDetail({ script }) {
             </section>
 
             <details>
-              <summary>All settings</summary>
+              <summary>{script.settingsTitle ?? 'All settings'}</summary>
               <dl>
                 {script.settings.map(([term, text]) => (
                   <div key={term}>
@@ -138,7 +143,7 @@ function ScriptDetail({ script }) {
             </details>
 
             <details>
-              <summary>Run it from Terminal</summary>
+              <summary>{script.batch.title ?? 'Run it from Terminal'}</summary>
               <p>{script.batch.intro}</p>
               <pre>
                 <code>{script.batch.code}</code>

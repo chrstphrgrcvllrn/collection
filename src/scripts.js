@@ -6,7 +6,7 @@ export const scripts = [
     name: 'Export frames to a size target',
     app: 'Adobe Photoshop',
     thumb: 'shots/frames-thumb.jpg',
-    file: 'export-frames-to-size-target.jsx',
+    files: ['export-frames-to-size-target.jsx'],
     summary:
       'Turns one banner PSD that holds every frame on a single canvas into separate JPGs, saved at the highest quality that still fits your file-size limit.',
     purpose: [
@@ -83,6 +83,100 @@ export const scripts = [
       ],
       ['Wrong frame count', 'A gap is narrower than 10 px, or something faint spans the gap.'],
       ['Permission error from Terminal', 'Allow Terminal under Automation > Adobe Photoshop.'],
+    ],
+  },
+  {
+    id: 'frames-export-as',
+    name: 'Export frames with Export As (Terminal)',
+    app: 'Adobe Photoshop',
+    thumb: 'shots/export-as-terminal.jpg',
+    files: ['export-frames-export-as.mjs', 'export-as-helper.jsx'],
+    filesNote: 'Download both and keep them in the same folder.',
+    summary:
+      'The same frame export, run from Terminal, using Photoshop\u2019s Export As instead of Save for Web.',
+    purpose: [
+      'The same job as \u201cExport frames to a size target\u201d: it finds the frames on one PSD canvas, crops and scales them, and exports JPGs at the highest quality that fits your file-size target. The difference is that it uses Export As. Photoshop can only do one Export As per script run, so a small Node program asks for one export at a time, measures each file and picks the next quality.',
+    ],
+    needs: 'A Mac with Photoshop, Node 18 or newer, and both files in the same folder.',
+    video: {
+      src: 'video/frames-export-as.mp4',
+      poster: 'video/frames-export-as.jpg',
+      note: 'An animated illustration of the four steps, not a screen recording. Click a step to jump to it.',
+    },
+    steps: [
+      { text: 'Download both files and keep them in the same folder.', at: 0 },
+      { text: 'Open the PSD in Photoshop and keep Photoshop in front.', at: 5 },
+      { text: 'In Terminal, go to that folder and run: node export-frames-export-as.mjs', at: 10 },
+      {
+        text: 'Wait about 30 to 40 seconds. It prints each file size, the JPG quality used and whether it fits.',
+        at: 15,
+      },
+    ],
+    settingsTitle: 'All options',
+    settings: [
+      ['--out', 'Where the JPGs go. Default: a "frames" folder next to the PSD.'],
+      ['--kb', 'File-size target used when no per-size rule matches. Default 85.'],
+      ['--rules', 'WxH=KB pairs, for example "300x250=135, 970x250=135".'],
+      ['--mode', '"total" (all frames added up) or "each" (every frame).'],
+      ['--scale', '50 turns 2x frames into 1x banner size. Use 100 to keep the PSD pixels.'],
+      [
+        '--hide',
+        '"yes" exports the background only. Hides text, plus layers named like --keywords.',
+      ],
+      ['--name', 'File name. Tokens: {doc}, {n}, {size}.'],
+      ['--minQuality', 'Lowest JPG quality it will use. Never below 5. Default 30.'],
+      ['--srgb', '"yes" converts to sRGB when exporting.'],
+      ['--doc, --all', 'Export a specific open PSD by name, or every open PSD.'],
+    ],
+    exampleNote: 'Illustrations, not real captures. The numbers are made-up examples.',
+    images: [
+      {
+        src: 'shots/export-as-terminal.jpg',
+        alt: 'A Terminal window running the script and printing a result line that ends in FITS',
+        caption: 'Running it in Terminal.',
+        width: 1000,
+        height: 625,
+      },
+      {
+        src: 'shots/export-as-loop.jpg',
+        alt: 'Four steps: ask for one export, wait for the file, measure it, check if it fits, then repeat',
+        caption: 'How it picks the quality.',
+        width: 1000,
+        height: 400,
+      },
+    ],
+    batch: {
+      title: 'More command examples',
+      intro: 'All options are optional. Run them from the folder that holds the two files.',
+      code: `node export-frames-export-as.mjs --kb 100 --rules "300x250=135" --out ~/Desktop/frames
+node export-frames-export-as.mjs --doc "MyBanner.psd"
+node export-frames-export-as.mjs --all`,
+      after:
+        'macOS asks once to let Terminal control Photoshop (System Settings > Privacy & Security > Automation).',
+    },
+    safety:
+      'Your PSD is left alone. It makes temporary documents named __ef and closes them afterwards. Do not click around in Photoshop while it runs.',
+    trouble: [
+      [
+        'Permission error',
+        'Allow Terminal under System Settings > Privacy & Security > Automation > Adobe Photoshop.',
+      ],
+      [
+        '"no frames found"',
+        'There is no transparent gap between the frames, or the canvas has a solid Background layer.',
+      ],
+      [
+        'Result says OVER TARGET',
+        'The frames are still too big at the lowest quality. Shrink the frames or simplify the artwork.',
+      ],
+      [
+        'It is slow',
+        'Every try is a separate Photoshop call, so a 4-frame PSD takes about 30 to 40 seconds.',
+      ],
+      [
+        'Best quality sits a bit below the target',
+        'File size does not rise smoothly with quality, so the best quality that fits can be a little under the target.',
+      ],
     ],
   },
 ]
