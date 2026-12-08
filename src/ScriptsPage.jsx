@@ -168,6 +168,16 @@ function ScriptDetail({ script }) {
                 ))}
               </div>
               {script.filesNote && <p className="note">{script.filesNote}</p>}
+              <p className="note">
+                Last updated{' '}
+                <time dateTime={script.updated}>
+                  {new Date(`${script.updated}T00:00:00`).toLocaleDateString('en-GB', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric',
+                  })}
+                </time>
+              </p>
             </header>
 
             <section>

@@ -1,3 +1,5 @@
+// When you change a script file, set that script's `updated` date (YYYY-MM-DD): the page shows it
+// under the download buttons.
 // Add a new script by adding an entry here (it becomes a card on the Scripts tab) and
 // putting its file in public/scripts/ and its card image in public/shots/.
 // Defaults shared by both scripts. Size and the lowest JPG quality differ between the two scripts.
@@ -27,6 +29,7 @@ export const scripts = [
     app: 'Adobe Photoshop',
     thumb: 'shots/frames-thumb.jpg',
     files: ['export-frames-to-size-target.jsx'],
+    updated: '2026-12-08',
     summary:
       'Turns one banner PSD that holds every frame on a single canvas into separate JPGs, saved at the highest quality that still fits your file-size limit.',
     purpose: [
@@ -119,6 +122,7 @@ export const scripts = [
     app: 'Adobe Photoshop',
     thumb: 'shots/export-as-terminal.jpg',
     files: ['export-frames-export-as.mjs', 'export-as-helper.jsx'],
+    updated: '2026-12-08',
     filesNote: 'Download both and keep them in the same folder.',
     summary:
       'The same frame export, run from Terminal, using Photoshop\u2019s Export As instead of Save for Web.',
