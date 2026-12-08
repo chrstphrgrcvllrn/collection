@@ -21,7 +21,7 @@ import { fileURLToPath } from "node:url";
 
 const DEFAULTS = {
   kb: 85,                                                 // used when no per-size rule matches
-  rules: "300x250=135, 300x600=135, 970x250=135",         // banner size = target KB
+  rules: "300x250=135, 300x600=135, 970x250=135, 120x600=135, 160x600=135, 300x50=85, 320x50=85, 320x100=85, 320x480=85",         // banner size = target KB
   scale: 100,                                             // 100 = keep the PSD pixels (50 = halve a 2x frame to banner size)
   mode: "total",                                          // "total" = frames added up fit, "each" = every frame fits
   hide: "yes",                                            // hide text, logo and CTA layers

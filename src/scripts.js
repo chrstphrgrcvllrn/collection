@@ -3,7 +3,11 @@
 // Defaults shared by both scripts. Size and the lowest JPG quality differ between the two scripts.
 const sharedDefaults = [
   { label: 'File size target', value: '85 KB' },
-  { label: 'Per-size targets', value: '135 KB for 300x250, 300x600 and 970x250' },
+  { label: '135 KB targets', value: '300x250, 300x600, 970x250, 120x600, 160x600' },
+  {
+    label: '85 KB targets',
+    value: '300x50, 320x50, 320x100, 320x480 (also the default for any other size)',
+  },
   { label: 'Target counts', value: 'All frames added up' },
   { label: 'Hide text, logo and CTA', value: 'Yes' },
   { label: 'Output', value: '"frames" folder next to the PSD' },
@@ -19,7 +23,7 @@ const withSizeAndQuality = (size, quality) => {
 export const scripts = [
   {
     id: 'frames-export',
-    name: 'Export frames to a size target',
+    name: 'Export frames with Save for Web',
     app: 'Adobe Photoshop',
     thumb: 'shots/frames-thumb.jpg',
     files: ['export-frames-to-size-target.jsx'],
@@ -66,7 +70,7 @@ export const scripts = [
       },
       {
         src: 'shots/frames-dialog.jpg',
-        alt: 'The Export frames to a size target dialog with its default settings',
+        alt: 'The Save for Web dialog with its default settings',
         caption: 'The settings dialog with its defaults.',
         width: 1000,
         height: 560,
@@ -108,7 +112,7 @@ export const scripts = [
   },
   {
     id: 'frames-export-as',
-    name: 'Export frames with Export As (Terminal)',
+    name: 'Export frames with Export As',
     app: 'Adobe Photoshop',
     thumb: 'shots/export-as-terminal.jpg',
     files: ['export-frames-export-as.mjs', 'export-as-helper.jsx'],
@@ -116,7 +120,7 @@ export const scripts = [
     summary:
       'The same frame export, run from Terminal, using Photoshop\u2019s Export As instead of Save for Web.',
     purpose: [
-      'The same job as \u201cExport frames to a size target\u201d: it finds the frames on one PSD canvas, crops and scales them, and exports JPGs at the highest quality that fits your file-size target. The difference is that it uses Export As. Photoshop can only do one Export As per script run, so a small Node program asks for one export at a time, measures each file and picks the next quality.',
+      'The same job as \u201cExport frames with Save for Web\u201d: it finds the frames on one PSD canvas, crops and scales them, and exports JPGs at the highest quality that fits your file-size target. The difference is that it uses Export As. Photoshop can only do one Export As per script run, so a small Node program asks for one export at a time, measures each file and picks the next quality.',
     ],
     needs: 'A Mac with Photoshop, Node 18 or newer, and both files in the same folder.',
     video: {
@@ -181,7 +185,7 @@ export const scripts = [
     commands: [
       {
         label: 'Default settings, written out as flags',
-        code: `node export-frames-export-as.mjs --kb 85 --rules "300x250=135, 300x600=135, 970x250=135" --mode total --scale 100 --hide yes --keywords "logo, device_mark, rectangle 1, shim, cta, button" --name "{doc}-f{n}-{size}" --minQuality 1 --srgb yes`,
+        code: `node export-frames-export-as.mjs --kb 85 --rules "300x250=135, 300x600=135, 970x250=135, 120x600=135, 160x600=135, 300x50=85, 320x50=85, 320x100=85, 320x480=85" --mode total --scale 100 --hide yes --keywords "logo, device_mark, rectangle 1, shim, cta, button" --name "{doc}-f{n}-{size}" --minQuality 1 --srgb yes`,
       },
       {
         label: 'Run with the defaults (the same thing, shorter)',

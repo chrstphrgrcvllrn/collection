@@ -14,7 +14,7 @@
 
 var CONFIG = {
   defaultTargetKB: 85,                            // used when no per-size rule matches
-  sizeRules: "300x250=135, 300x600=135, 970x250=135", // banner size = target KB (frames 1..N added up)
+  sizeRules: "300x250=135, 300x600=135, 970x250=135, 120x600=135, 160x600=135, 300x50=85, 320x50=85, 320x100=85, 320x480=85", // banner size = target KB (frames 1..N added up)
   scalePercent: 50,                               // 50 = frames are 2x, export at 1x banner size
   mode: "total",                                  // "total" = frames added up fit the target, "each" = every frame fits
   hideRefs: true,                                 // hide text, logo and CTA layers (background only)
