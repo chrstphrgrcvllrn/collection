@@ -29,8 +29,8 @@ const DEFAULTS = {
   name: "{doc}-f{n}-{size}",                              // {doc} PSD name, {n} frame number, {size} banner size
   minQuality: 1,                                          // lowest quality allowed (1 = smallest files; Export As treats 0 like 90, so never use 0)
   srgb: "yes",                                            // convert to sRGB when exporting
-  f1Blur: "",                                             // e.g. 0.5: save FRAME 1 ONLY with Save for Web (quality f1Quality, this blur) instead of Export As
-  f1Quality: 0,                                           // Save for Web quality for frame 1 (0 = smallest), used only when f1Blur is set
+  smooth: "yes",                                          // "yes" = if even the lowest quality is over the target, add the lightest blur (smoothing) to ALL frames with Save for Web; "no" = never
+  maxBlur: 2,                                             // the most blur smoothing may add (Save for Web allows 0 to 2)
   doc: "",                                                // document name to export (default: the active one)
   all: "no",                                              // "yes" = every open document, otherwise only the active one
   app: "Adobe Photoshop 2027",
@@ -46,7 +46,7 @@ for (let i = 0; i < argv.length; i++) {
   if (m[1] === "all" && (i + 1 >= argv.length || argv[i + 1].startsWith("--"))) { opt.all = "yes"; continue; }
   opt[m[1]] = argv[++i];
 }
-opt.f1Quality = Number(opt.f1Quality); opt.kb = Number(opt.kb); opt.scale = Number(opt.scale); opt.minQuality = Math.max(1, Number(opt.minQuality));
+opt.maxBlur = Math.min(2, Math.max(0, Number(opt.maxBlur))); opt.kb = Number(opt.kb); opt.scale = Number(opt.scale); opt.minQuality = Math.max(1, Number(opt.minQuality));
 if (opt.out) opt.out = resolve(opt.out.replace(/^~(?=$|\/)/, homedir()));
 
 const HELPER = join(dirname(fileURLToPath(import.meta.url)), "export-as-helper.jsx");
@@ -75,19 +75,26 @@ async function waitForFile(file, timeoutMs = 60000) {
 
 // Export every frame at quality q into its own folder. Returns the byte sizes.
 const log = (m) => console.log(m);
-const attempts = new Map(); // quality -> { dir, sizes }
-async function exportAll(q, count, work) {
-  if (attempts.has(q)) return attempts.get(q).sizes;
-  const dir = join(work, `q${q}`); mkdirSync(dir, { recursive: true });
+// Colours for the Terminal (off when the output is not a Terminal, or NO_COLOR is set; FORCE_COLOR=1 forces them on)
+const useColor = process.env.FORCE_COLOR ? process.env.FORCE_COLOR !== "0" : process.stdout.isTTY && !process.env.NO_COLOR;
+const green = (t) => (useColor ? `\x1b[32m${t}\x1b[0m` : t);                  // Export As
+const fallbackTag = (t) => (useColor ? `\x1b[1;30;42m ${t} \x1b[0m` : `[${t}]`); // Save for Web fallback: bold black on green
+const fallbackText = (t) => (useColor ? `\x1b[1;32m${t}\x1b[0m` : t);
+const attempts = new Map(); // "e<quality>" (Export As) or "s<quality>_<blur>" (Save for Web) -> { dir, sizes }
+const keyOf = (q, blur) => (blur === null ? `e${q}` : `s${q}_${blur}`);
+async function exportAll(q, count, work, blur = null) {
+  const key = keyOf(q, blur);
+  if (attempts.has(key)) return attempts.get(key).sizes;
+  const dir = join(work, key); mkdirSync(dir, { recursive: true });
   const sizes = [];
   for (let j = 0; j < count; j++) {
-    if (!j) process.stdout.write(`  quality ${String(q).padStart(3)}: `);
-    if (j === 0 && opt.f1Blur !== "") ps("sfw", "__ef1", "f1", opt.f1Quality, opt.f1Blur, dir, opt.srgb); // frame 1: Save for Web, fixed settings
-    else ps("export", `__ef${j + 1}`, `f${j + 1}`, q, dir, opt.srgb);
+    if (!j) process.stdout.write(blur === null ? green(`  Export As      quality ${String(q).padStart(3)}: `) : fallbackText(`  Save for Web   quality ${String(q).padStart(3)}, blur ${blur}: `));
+    if (blur === null) ps("export", `__ef${j + 1}`, `f${j + 1}`, q, dir, opt.srgb);
+    else ps("sfw", `__ef${j + 1}`, `f${j + 1}`, q, blur, dir, opt.srgb); // Save for Web with smoothing
     sizes.push(await waitForFile(join(dir, `f${j + 1}.jpg`)));
     process.stdout.write(`${j ? " " : ""}f${j + 1} ${kbText(sizes[j])}`);
   }
-  attempts.set(q, { dir, sizes });
+  attempts.set(key, { dir, sizes });
   return sizes;
 }
 
@@ -134,7 +141,8 @@ async function exportDoc(docName) {
       return ok;
     };
     let loggedFor = null;
-    log(`  target ${targetKB} KB ${each ? "per frame" : "for all frames added up"}; searching for the highest quality that fits...`);
+    log(`  target ${targetKB} KB ${each ? "per frame" : "for all frames added up"}`);
+    log(green("  Using Export As: searching for the highest quality that fits..."));
 
     // 1. Does it fit at the LOWEST allowed quality? (pixel size is never changed)
     const sz = await exportAll(opt.minQuality, count, work);
@@ -150,19 +158,43 @@ async function exportDoc(docName) {
         if (fits(await exportAll(mid, count, wd))) { best = mid; lo = mid + 1; } else hi = mid - 1;
       }
     }
-    const q = best >= 0 ? best : opt.minQuality;
-    const finalSizes = await exportAll(q, count, wd);
 
-    log(`  -> using quality ${q}; saving files...`);
+    // 3. Still over the target at the lowest Export As quality: smooth ALL frames evenly (Save for Web, quality
+    //    0 + the lightest blur that fits), then raise the quality with whatever size is left over.
+    let blur = null, q = best >= 0 ? best : opt.minQuality;
+    if (!fitsAtMin && opt.smooth === "yes" && opt.maxBlur > 0) {
+      log(`  ${fallbackTag("FALLBACK")} ${fallbackText(`too big even at quality ${opt.minQuality}: switching to Save for Web and adding the lightest blur to all frames`)}`);
+      const stepOf = (n) => Math.round(n * 0.05 * 100) / 100;
+      let lo2 = 1, hi2 = Math.round(opt.maxBlur / 0.05), bestStep = -1;
+      while (lo2 <= hi2) { // smallest blur, in steps of 0.05, that fits at quality 0
+        const mid = Math.floor((lo2 + hi2) / 2);
+        if (fits(await exportAll(0, count, wd, stepOf(mid)))) { bestStep = mid; hi2 = mid - 1; } else lo2 = mid + 1;
+      }
+      if (bestStep < 0) { blur = stepOf(Math.round(opt.maxBlur / 0.05)); q = 0; } // even the most blur is too big: keep the smallest files
+      else {
+        blur = stepOf(bestStep); q = 0;
+        let lo3 = 1, hi3 = 100; // highest quality that still fits with that blur
+        while (lo3 <= hi3) {
+          const mid = Math.floor((lo3 + hi3) / 2);
+          if (fits(await exportAll(mid, count, wd, blur))) { q = mid; lo3 = mid + 1; } else hi3 = mid - 1;
+        }
+        best = q;
+      }
+    }
+    const finalSizes = await exportAll(q, count, wd, blur);
+    const winner = attempts.get(keyOf(q, blur)).dir;
+
+    log(`  -> using quality ${q}${blur !== null ? ` with blur ${blur}` : ""}; saving files...`);
     // move the winning files into place with their real names
     for (let j = 0; j < count; j++) {
       const name = opt.name.replace(/\{doc\}/g, base).replace(/\{n\}/g, String(j + 1)).replace(/\{size\}/g, sizes[j]);
-      renameSync(join(attempts.get(q).dir, `f${j + 1}.jpg`), join(outDir, `${name}.jpg`));
+      renameSync(join(winner, `f${j + 1}.jpg`), join(outDir, `${name}.jpg`));
     }
     const parts = finalSizes.map((b, j) => `f${j + 1} ${kbText(b)}`);
     const total = finalSizes.reduce((a, b) => a + b, 0);
+    const how = blur !== null ? `Save for Web, quality ${q}, blur ${blur} on all frames` : "Export As";
     return `${base} [${sizes[0]}, ${count} frames]: ${parts.join(", ")} | total ${kbText(total)} | target ${targetKB} KB ${each ? "each" : "total"} | quality ${q} | ` +
-      (best >= 0 ? "FITS" : `OVER TARGET (even quality ${opt.minQuality} is too big)`) + (opt.f1Blur !== "" ? ` | Export As (frame 1: Save for Web, quality ${opt.f1Quality}, blur ${opt.f1Blur})` : " | Export As");
+      (best >= 0 ? "FITS" : `OVER TARGET (${blur !== null ? `even blur ${blur} is too big` : `even quality ${opt.minQuality} is too big`})`) + ` | ${how}`;
   } finally {
     rmSync(work, { recursive: true, force: true }); // only the temporary folder this run created
     ps("cleanup", docName);
@@ -186,5 +218,7 @@ for (const d of docs) {
   catch (e) { lines.push(`${docBase(d)}: FAILED - ${e.message}`); try { ps("cleanup", d); } catch {} }
 }
 const text = lines.join("\n");
-console.log("\n=== RESULT ===\n" + text);
+const shown = text.split("\n").map((line) =>
+  line.replace(/ \| (Save for Web, .*)$/, (_, t) => ` | ${fallbackTag("FALLBACK")} ${fallbackText(t)}`).replace(/ \| Export As$/, ` | ${green("Export As")}`)).join("\n");
+console.log("\n=== RESULT ===\n" + shown);
 if (lastOut) writeFileSync(join(lastOut, "export-log.txt"), text + "\n");

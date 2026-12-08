@@ -5,7 +5,7 @@
 //   active                                -> name of the active document
 //   prepare  docName scale hide keywords  -> builds one flattened, scaled document per frame ("__ef1", "__ef2", ...)
 //   export   frameDoc layerName quality destDir sRGB  -> starts one Export As (the file appears a moment later)
-//   sfw      frameDoc fileName quality blur destDir sRGB  -> Save for Web (used for frame 1 only, with --f1Blur)
+//   sfw      frameDoc fileName quality blur destDir sRGB  -> Save for Web with a blur (used by the script when Export As cannot reach the target)
 //   cleanup  docName                      -> closes the "__ef" documents and re-activates the PSD
 // Frame detection and layer hiding are the same code as export-frames-to-size-target.jsx.
 // ------------------------------------------------------------------------------------------

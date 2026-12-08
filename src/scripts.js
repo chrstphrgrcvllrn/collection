@@ -140,7 +140,7 @@ export const scripts = [
       { text: 'Open the PSD in Photoshop and keep Photoshop in front.', at: 5 },
       { text: 'In Terminal, go to that folder and run: node export-frames-export-as.mjs', at: 10 },
       {
-        text: 'Wait about 30 to 40 seconds. It prints each file size, the JPG quality used and whether it fits.',
+        text: 'Wait about 30 to 40 seconds. It prints each file size, the JPG quality used and whether it fits. Green lines are Export As. A highlighted FALLBACK tag means it switched to Save for Web.',
         at: 15,
       },
     ],
@@ -168,13 +168,10 @@ export const scripts = [
       ],
       ['--srgb', '"yes" converts to sRGB when exporting.'],
       [
-        '--f1Blur',
-        'Saves frame 1 only with Save for Web at this blur (smoothing), for example 0.5. Use it when frame 1 is too heavy even at quality 1. Frames 2 and up still use Export As. Off by default.',
+        '--smooth',
+        '"yes" (default): when the frames are still too big at quality 1, add the lightest blur to all frames, evenly, using Save for Web. "no" turns this off.',
       ],
-      [
-        '--f1Quality',
-        'Save for Web quality for frame 1, used only with --f1Blur. Default 0 (smallest).',
-      ],
+      ['--maxBlur', 'The most blur smoothing may add, 0 to 2. Default 2.'],
       ['--doc, --all', 'Export a specific open PSD by name, or every open PSD.'],
     ],
     exampleNote: 'Illustrations, not real captures. The numbers are made-up examples.',
@@ -235,8 +232,8 @@ export const scripts = [
         code: 'node export-frames-export-as.mjs --doc "MyBanner.psd"',
       },
       {
-        label: 'Frame 1 too heavy even at quality 1 (Save for Web, blur 0.5, frame 1 only)',
-        code: 'node export-frames-export-as.mjs --f1Blur 0.5',
+        label: 'Never blur: stop at quality 1 even if it is over the target',
+        code: 'node export-frames-export-as.mjs --smooth no',
       },
       {
         label: 'Every open PSD',
@@ -245,7 +242,7 @@ export const scripts = [
     ],
     defaults: withSizeAndQuality(
       '100%: the PSD pixels are kept',
-      'Starts at 100, lowers until it fits. Down to 1 if needed; the pixel size is never changed',
+      'Starts at 100, lowers until it fits, down to 1. If still too big, adds the lightest even blur. The pixel size is never changed',
     ),
     defaultsNote:
       'Change them with options such as --kb, --scale and --minQuality, or at the top of the .mjs file (DEFAULTS).',
@@ -262,7 +259,7 @@ export const scripts = [
       ],
       [
         'Result says OVER TARGET',
-        'The frames are still too big even at quality 1, the lowest Export As can make. Shrink the frames or simplify the artwork.',
+        'Even the most blur allowed (--maxBlur) is too big, or you used --smooth no. Raise --maxBlur, use --scale to shrink the frames, or simplify the artwork.',
       ],
       [
         'It is slow',
