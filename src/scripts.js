@@ -185,7 +185,7 @@ export const scripts = [
     commands: [
       {
         label: 'Default settings, written out as flags',
-        code: `node export-frames-export-as.mjs --kb 85 --rules "300x250=135, 300x600=135, 970x250=135, 120x600=135, 160x600=135, 300x50=85, 320x50=85, 320x100=85, 320x480=85" --mode total --scale 100 --hide yes --keywords "logo, device_mark, rectangle 1, shim, cta, button" --name "{doc}-f{n}-{size}" --minQuality 1 --srgb yes`,
+        code: `node export-frames-export-as.mjs --kb 85 --rules "300x250=135, 300x600=135, 970x250=135, 120x600=135, 160x600=135, 300x50=85, 320x50=85, 320x100=85, 320x480=85" --mode total --scale 100 --hide yes --keywords "logo, device_mark, shim, cta, button" --name "{doc}-f{n}-{size}" --minQuality 1 --srgb yes`,
       },
       {
         label: 'Run with the defaults (the same thing, shorter)',

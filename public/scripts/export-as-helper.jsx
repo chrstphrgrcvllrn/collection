@@ -15,7 +15,7 @@ var CONFIG = {
   scalePercent: 50,                               // 50 = frames are 2x, export at 1x banner size
   mode: "total",                                  // "total" = frames added up fit the target, "each" = every frame fits
   hideRefs: true,                                 // hide text, logo and CTA layers (background only)
-  hideKeywords: "logo, device_mark, rectangle 1, shim, cta, button", // leaf layers with these words in the name are hidden (text layers are always hidden)
+  hideKeywords: "logo, device_mark, shim, cta, button", // leaf layers with these words in the name are hidden (text layers are always hidden)
   nameTemplate: "{doc}-f{n}-{size}",              // {doc} = PSD name, {n} = frame number, {size} = banner size
   minQuality: 30,                                 // never go below this JPEG quality
   gapThreshold: 128                               // 0-255, how opaque a column/row must be to count as "frame"

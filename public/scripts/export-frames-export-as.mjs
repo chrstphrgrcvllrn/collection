@@ -25,7 +25,7 @@ const DEFAULTS = {
   scale: 100,                                             // 100 = keep the PSD pixels (50 = halve a 2x frame to banner size)
   mode: "total",                                          // "total" = frames added up fit, "each" = every frame fits
   hide: "yes",                                            // hide text, logo and CTA layers
-  keywords: "logo, device_mark, rectangle 1, shim, cta, button",
+  keywords: "logo, device_mark, shim, cta, button",
   name: "{doc}-f{n}-{size}",                              // {doc} PSD name, {n} frame number, {size} banner size
   minQuality: 1,                                          // lowest quality allowed (1 = smallest files; Export As treats 0 like 90, so never use 0)
   srgb: "yes",                                            // convert to sRGB when exporting
