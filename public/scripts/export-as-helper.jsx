@@ -96,12 +96,22 @@ function detectFrames(doc) {
 }
 
 // ---------- 2. hide reference layers ----------
+// A hide word matches only when it is not glued to other letters, so "cta" matches "CTA", "cta_button" and
+// "Shadow (headline + CTA)" but not "Rectangle" (re-cta-ngle).
+function hasWord(name, word) {
+  var i = -1;
+  while ((i = name.indexOf(word, i + 1)) >= 0) {
+    if (!/[a-z]/.test(name.charAt(i - 1)) && !/[a-z]/.test(name.charAt(i + word.length))) return true;
+  }
+  return false;
+}
+
 function hideRefs(set, keywords, hidden) {
   for (var i = 0; i < set.layers.length; i++) {
     var l = set.layers[i];
     if (l.typename == "LayerSet") { hideRefs(l, keywords, hidden); continue; } // groups are never hidden: the hero image can sit inside one
     var isRef = (l.kind == LayerKind.TEXT), n = l.name.toLowerCase();
-    for (var k = 0; k < keywords.length && !isRef; k++) if (n.indexOf(keywords[k]) >= 0) isRef = true;
+    for (var k = 0; k < keywords.length && !isRef; k++) if (hasWord(n, keywords[k])) isRef = true;
     if (isRef && l.visible) { l.visible = false; hidden.push(l); }
   }
 }

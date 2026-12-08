@@ -100,7 +100,7 @@ export const scripts = [
       ],
       [
         'A frame is blank',
-        'The image layer’s name contains one of the hide words. Remove that word from "Also hide layers named like".',
+        'The image layer’s name has one of the hide words as a whole word (\u201ccta\u201d matches \u201cCTA\u201d but not \u201cRectangle\u201d). Remove that word from "Also hide layers named like".',
       ],
       [
         'Logo or button still visible',
@@ -152,7 +152,7 @@ export const scripts = [
       ],
       [
         '--hide',
-        '"yes" exports the background only. Hides text, plus layers named like --keywords.',
+        '"yes" exports the background only. Hides text, plus layers named like --keywords (whole words only).',
       ],
       ['--name', 'File name. Tokens: {doc}, {n}, {size}.'],
       [
