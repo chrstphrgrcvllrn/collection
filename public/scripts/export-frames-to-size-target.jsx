@@ -109,13 +109,30 @@ function hasWord(name, word) {
   return false;
 }
 
-function hideRefs(set, keywords, hidden) {
+// true if the layer or group covers (almost) a whole frame, i.e. it holds the background image
+function coversFrame(l, rects) {
+  var b;
+  try { b = l.bounds; } catch (e) { return false; }
+  var x1 = b[0].as("px"), y1 = b[1].as("px"), x2 = b[2].as("px"), y2 = b[3].as("px");
+  for (var i = 0; i < rects.length; i++) {
+    var r = rects[i];
+    var w = Math.min(x2, r.x + r.w) - Math.max(x1, r.x), h = Math.min(y2, r.y + r.h) - Math.max(y1, r.y);
+    if (w > 0 && h > 0 && w * h >= 0.9 * r.w * r.h) return true;
+  }
+  return false;
+}
+
+// Hides text layers and layers or groups named like a hide word. A group named like a hide word (e.g. "CTA")
+// is hidden whole, with everything inside it, unless it covers a whole frame (the background image is
+// inside): then it is treated as a container and only the layers inside it are checked.
+function hideRefs(set, keywords, hidden, rects) {
   for (var i = 0; i < set.layers.length; i++) {
-    var l = set.layers[i];
+    var l = set.layers[i], isGroup = (l.typename == "LayerSet");
     var isRef = (l.kind == LayerKind.TEXT), n = l.name.toLowerCase();
     for (var k = 0; k < keywords.length && !isRef; k++) if (hasWord(n, keywords[k])) isRef = true;
-    if (isRef && l.visible) { l.visible = false; hidden.push(l); continue; } // a group named like a hide word (e.g. "CTA") is hidden whole, with everything inside
-    if (l.typename == "LayerSet") hideRefs(l, keywords, hidden); // any other group is left visible: the hero image can sit inside one
+    if (isRef && isGroup && coversFrame(l, rects)) isRef = false;
+    if (isRef && l.visible) { l.visible = false; hidden.push(l); continue; }
+    if (isGroup) hideRefs(l, keywords, hidden, rects); // any other group is left visible: the hero image can sit inside one
   }
 }
 
@@ -133,7 +150,7 @@ function exportDoc(doc, s) {
   var target = targetKB * 1024;
 
   var hidden = [], master;
-  if (s.hide) hideRefs(doc, splitList(s.keywords), hidden);
+  if (s.hide) hideRefs(doc, splitList(s.keywords), hidden, rects);
   try { master = doc.duplicate(base + "-master", true); }
   finally { app.activeDocument = doc; for (i = 0; i < hidden.length; i++) hidden[i].visible = true; }
 
