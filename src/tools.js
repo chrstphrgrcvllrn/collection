@@ -97,4 +97,13 @@ export const tools = [
     description: 'Check uploaded image names against a pasted list and see what matches, what is missing and what is extra.',
     url: 'https://chrstphrgrcvllrn.github.io/export-name-checker/',
   },
+  {
+    name: 'Image Diff Checker',
+    category: 'Media',
+    color: '#14b8a6',
+    shot: 'image-diff',
+    description:
+      'Compare each exported JPG with its PSD render, side by side, with a slider or as a difference view, and see which sizes and frames mismatch.',
+    url: 'https://chrstphrgrcvllrn.github.io/image-diff-checker/',
+  },
 ]
