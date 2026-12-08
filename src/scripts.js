@@ -167,6 +167,14 @@ export const scripts = [
         'Lowest JPG quality it will use. Never below 1. Default 1 (smallest files).',
       ],
       ['--srgb', '"yes" converts to sRGB when exporting.'],
+      [
+        '--f1Blur',
+        'Saves frame 1 only with Save for Web at this blur (smoothing), for example 0.5. Use it when frame 1 is too heavy even at quality 1. Frames 2 and up still use Export As. Off by default.',
+      ],
+      [
+        '--f1Quality',
+        'Save for Web quality for frame 1, used only with --f1Blur. Default 0 (smallest).',
+      ],
       ['--doc, --all', 'Export a specific open PSD by name, or every open PSD.'],
     ],
     exampleNote: 'Illustrations, not real captures. The numbers are made-up examples.',
@@ -225,6 +233,10 @@ export const scripts = [
       {
         label: 'One open PSD by name',
         code: 'node export-frames-export-as.mjs --doc "MyBanner.psd"',
+      },
+      {
+        label: 'Frame 1 too heavy even at quality 1 (Save for Web, blur 0.5, frame 1 only)',
+        code: 'node export-frames-export-as.mjs --f1Blur 0.5',
       },
       {
         label: 'Every open PSD',

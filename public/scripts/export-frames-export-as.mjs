@@ -29,6 +29,8 @@ const DEFAULTS = {
   name: "{doc}-f{n}-{size}",                              // {doc} PSD name, {n} frame number, {size} banner size
   minQuality: 1,                                          // lowest quality allowed (1 = smallest files; Export As treats 0 like 90, so never use 0)
   srgb: "yes",                                            // convert to sRGB when exporting
+  f1Blur: "",                                             // e.g. 0.5: save FRAME 1 ONLY with Save for Web (quality f1Quality, this blur) instead of Export As
+  f1Quality: 0,                                           // Save for Web quality for frame 1 (0 = smallest), used only when f1Blur is set
   doc: "",                                                // document name to export (default: the active one)
   all: "no",                                              // "yes" = every open document, otherwise only the active one
   app: "Adobe Photoshop 2027",
@@ -39,12 +41,12 @@ const DEFAULTS = {
 const opt = { ...DEFAULTS };
 const argv = process.argv.slice(2);
 for (let i = 0; i < argv.length; i++) {
-  const m = argv[i].match(/^--([a-zA-Z]+)$/);
+  const m = argv[i].match(/^--([a-zA-Z0-9]+)$/);
   if (!m || !(m[1] in DEFAULTS)) { console.error(`Unknown option ${argv[i]}`); process.exit(2); }
   if (m[1] === "all" && (i + 1 >= argv.length || argv[i + 1].startsWith("--"))) { opt.all = "yes"; continue; }
   opt[m[1]] = argv[++i];
 }
-opt.kb = Number(opt.kb); opt.scale = Number(opt.scale); opt.minQuality = Math.max(1, Number(opt.minQuality));
+opt.f1Quality = Number(opt.f1Quality); opt.kb = Number(opt.kb); opt.scale = Number(opt.scale); opt.minQuality = Math.max(1, Number(opt.minQuality));
 if (opt.out) opt.out = resolve(opt.out.replace(/^~(?=$|\/)/, homedir()));
 
 const HELPER = join(dirname(fileURLToPath(import.meta.url)), "export-as-helper.jsx");
@@ -80,7 +82,8 @@ async function exportAll(q, count, work) {
   const sizes = [];
   for (let j = 0; j < count; j++) {
     if (!j) process.stdout.write(`  quality ${String(q).padStart(3)}: `);
-    ps("export", `__ef${j + 1}`, `f${j + 1}`, q, dir, opt.srgb);
+    if (j === 0 && opt.f1Blur !== "") ps("sfw", "__ef1", "f1", opt.f1Quality, opt.f1Blur, dir, opt.srgb); // frame 1: Save for Web, fixed settings
+    else ps("export", `__ef${j + 1}`, `f${j + 1}`, q, dir, opt.srgb);
     sizes.push(await waitForFile(join(dir, `f${j + 1}.jpg`)));
     process.stdout.write(`${j ? " " : ""}f${j + 1} ${kbText(sizes[j])}`);
   }
@@ -159,7 +162,7 @@ async function exportDoc(docName) {
     const parts = finalSizes.map((b, j) => `f${j + 1} ${kbText(b)}`);
     const total = finalSizes.reduce((a, b) => a + b, 0);
     return `${base} [${sizes[0]}, ${count} frames]: ${parts.join(", ")} | total ${kbText(total)} | target ${targetKB} KB ${each ? "each" : "total"} | quality ${q} | ` +
-      (best >= 0 ? "FITS" : `OVER TARGET (even quality ${opt.minQuality} is too big)`) + " | Export As";
+      (best >= 0 ? "FITS" : `OVER TARGET (even quality ${opt.minQuality} is too big)`) + (opt.f1Blur !== "" ? ` | Export As (frame 1: Save for Web, quality ${opt.f1Quality}, blur ${opt.f1Blur})` : " | Export As");
   } finally {
     rmSync(work, { recursive: true, force: true }); // only the temporary folder this run created
     ps("cleanup", docName);

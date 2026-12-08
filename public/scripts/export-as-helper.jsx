@@ -5,6 +5,7 @@
 //   active                                -> name of the active document
 //   prepare  docName scale hide keywords  -> builds one flattened, scaled document per frame ("__ef1", "__ef2", ...)
 //   export   frameDoc layerName quality destDir sRGB  -> starts one Export As (the file appears a moment later)
+//   sfw      frameDoc fileName quality blur destDir sRGB  -> Save for Web (used for frame 1 only, with --f1Blur)
 //   cleanup  docName                      -> closes the "__ef" documents and re-activates the PSD
 // Frame detection and layer hiding are the same code as export-frames-to-size-target.jsx.
 // ------------------------------------------------------------------------------------------
@@ -179,6 +180,19 @@ function cmdExport(frameDoc, layerName, quality, destDir, srgb) {
   executeAction(s2t("exportSelectionAsFileTypePressed"), d, DialogModes.NO);
   return "OK";
 }
+// Frame 1 only, when asked: Save for Web with a fixed quality and blur (smoothing) instead of Export As.
+// Save for Web writes the file before it returns, so no waiting is needed.
+function cmdSaveForWeb(frameDoc, fileName, quality, blur, destDir, srgb) {
+  var f = findDoc(frameDoc); if (!f) throw new Error("No frame document " + frameDoc);
+  app.activeDocument = f;
+  var o = new ExportOptionsSaveForWeb();
+  o.format = SaveDocumentType.JPEG; o.includeProfile = false; o.interlaced = false; o.optimized = true;
+  o.quality = Number(quality); o.blur = Number(blur); o.transparency = false; o.matteColor = new RGBColor();
+  o.convertToSRGB = (srgb == "yes");
+  var out = new File(String(destDir) + "/" + fileName + ".jpg"); if (out.exists) out.remove();
+  f.exportDocument(out, ExportType.SAVEFORWEB, o);
+  return "OK";
+}
 function cmdList() { var o = []; for (var i = 0; i < app.documents.length; i++) if (String(app.documents[i].name).indexOf("__ef") != 0) o.push(app.documents[i].name); return o.join("\t"); }
 function cmdCleanup(docName) { closeFrameDocs(); var d = findDoc(docName); if (d) app.activeDocument = d; return "OK"; }
 
@@ -188,6 +202,7 @@ function run(a) {
   if (c == "active") return String(app.activeDocument.name);
   if (c == "prepare") return cmdPrepare(String(a[1]), a[2], String(a[3]), String(a[4]));
   if (c == "export") return cmdExport(String(a[1]), String(a[2]), a[3], a[4], String(a[5]));
+  if (c == "sfw") return cmdSaveForWeb(String(a[1]), String(a[2]), a[3], a[4], a[5], String(a[6]));
   if (c == "cleanup") return cmdCleanup(String(a[1]));
   throw new Error("Unknown command " + c);
 }
