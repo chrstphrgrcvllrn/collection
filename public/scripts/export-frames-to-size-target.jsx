@@ -18,7 +18,7 @@ var CONFIG = {
   scalePercent: 50,                               // 50 = frames are 2x, export at 1x banner size
   mode: "total",                                  // "total" = frames added up fit the target, "each" = every frame fits
   hideRefs: true,                                 // hide text, logo and CTA layers (background only)
-  hideKeywords: "logo, device_mark, shim, cta, button", // leaf layers with these words in the name are hidden (text layers are always hidden)
+  hideKeywords: "logo, device_mark, shim, cta, button", // layers or groups with these words in the name are hidden, with everything inside a group (text layers are always hidden)
   nameTemplate: "{doc}-f{n}-{size}",              // {doc} = PSD name, {n} = frame number, {size} = banner size
   minQuality: 30,                                 // never go below this JPEG quality
   gapThreshold: 128                               // 0-255, how opaque a column/row must be to count as "frame"
@@ -112,10 +112,10 @@ function hasWord(name, word) {
 function hideRefs(set, keywords, hidden) {
   for (var i = 0; i < set.layers.length; i++) {
     var l = set.layers[i];
-    if (l.typename == "LayerSet") { hideRefs(l, keywords, hidden); continue; } // groups are never hidden: the hero image can sit inside one
     var isRef = (l.kind == LayerKind.TEXT), n = l.name.toLowerCase();
     for (var k = 0; k < keywords.length && !isRef; k++) if (hasWord(n, keywords[k])) isRef = true;
-    if (isRef && l.visible) { l.visible = false; hidden.push(l); }
+    if (isRef && l.visible) { l.visible = false; hidden.push(l); continue; } // a group named like a hide word (e.g. "CTA") is hidden whole, with everything inside
+    if (l.typename == "LayerSet") hideRefs(l, keywords, hidden); // any other group is left visible: the hero image can sit inside one
   }
 }
 

@@ -54,7 +54,10 @@ export const scripts = [
       ['Target applies to', '"All frames added up" or "Each frame".'],
       ['Scale %', '50 turns 2x frames into 1x banner size. Use 100 to keep the PSD pixels.'],
       ['File name', 'Tokens: {doc} PSD name, {n} frame number, {size} banner size.'],
-      ['Hide text, logo and CTA', 'Exports the background only.'],
+      [
+        'Hide text, logo and CTA',
+        'Exports the background only. A group named CTA or LOGO is hidden with everything inside it.',
+      ],
       ['Do every open document', 'Off: only the active PSD. On: all open PSDs.'],
     ],
     exampleNote:
@@ -152,7 +155,7 @@ export const scripts = [
       ],
       [
         '--hide',
-        '"yes" exports the background only. Hides text, plus layers named like --keywords (whole words only).',
+        '"yes" exports the background only. Hides text, plus layers and groups named like --keywords (whole words only). A group such as CTA is hidden with everything inside it.',
       ],
       ['--name', 'File name. Tokens: {doc}, {n}, {size}.'],
       [
