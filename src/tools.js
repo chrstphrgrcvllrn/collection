@@ -106,4 +106,13 @@ export const tools = [
       'Compare each exported JPG with its PSD render, side by side, with a slider or as a difference view, and see which sizes and frames mismatch.',
     url: 'https://chrstphrgrcvllrn.github.io/image-diff-checker/',
   },
+  {
+    name: 'Smart Crop and Resize',
+    category: 'Media',
+    color: '#8b5cf6',
+    shot: 'smart-crop',
+    description:
+      'Set a focal point or safe box once and see every banner and social size cropped around it, with the CSS to reproduce each one.',
+    url: 'https://chrstphrgrcvllrn.github.io/smart-crop-and-resize/',
+  },
 ]
