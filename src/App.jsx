@@ -1,16 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
 import Icon from './Icon'
 import ScriptsPage from './ScriptsPage'
+import { apps } from './apps'
 import { tools } from './tools'
-
-const categories = ['All', ...new Set(tools.map((tool) => tool.category))]
 
 const tabs = [
   { id: 'tools', label: 'Tools' },
   { id: 'scripts', label: 'Scripts' },
+  { id: 'apps', label: 'Apps' },
 ]
 
-const tabFromHash = () => (window.location.hash.startsWith('#scripts') ? 'scripts' : 'tools')
+const lists = { tools, apps }
+
+const tabFromHash = () => {
+  const hash = window.location.hash
+  if (hash.startsWith('#scripts')) return 'scripts'
+  if (hash.startsWith('#apps')) return 'apps'
+  return 'tools'
+}
 const scriptFromHash = () => window.location.hash.split('/')[1]
 
 export default function App() {
@@ -41,6 +48,8 @@ export default function App() {
     const onHashChange = () => {
       setTab(tabFromHash())
       setScriptId(scriptFromHash())
+      setQuery('')
+      setCategory('All')
       window.scrollTo(0, 0)
     }
     window.addEventListener('hashchange', onHashChange)
@@ -48,7 +57,7 @@ export default function App() {
   }, [])
 
   const selectTab = (id) => {
-    window.location.hash = id === 'scripts' ? 'scripts' : ''
+    window.location.hash = id === 'tools' ? '' : id
   }
 
   // Press "/" to jump to search
@@ -63,8 +72,11 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
 
+  const items = lists[tab] ?? tools
+  const noun = tab === 'apps' ? 'apps' : 'tools'
+  const categories = ['All', ...new Set(items.map((item) => item.category))]
   const term = query.trim().toLowerCase()
-  const visible = tools.filter(
+  const visible = items.filter(
     (tool) =>
       (category === 'All' || tool.category === category) &&
       `${tool.name} ${tool.description} ${tool.category}`.toLowerCase().includes(term),
@@ -112,8 +124,8 @@ export default function App() {
               <input
                 ref={searchRef}
                 type="search"
-                placeholder="Search tools"
-                aria-label="Search tools"
+                placeholder={`Search ${noun}`}
+                aria-label={`Search ${noun}`}
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
               />
@@ -160,9 +172,9 @@ export default function App() {
             </ul>
           ) : (
             <div className="empty">
-              <p>No tools match your search.</p>
+              <p>No {noun} match your search.</p>
               <button type="button" onClick={reset}>
-                Show all tools
+                Show all {noun}
               </button>
             </div>
           )}

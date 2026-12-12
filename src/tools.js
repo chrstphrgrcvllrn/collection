@@ -74,22 +74,6 @@ export const tools = [
     url: 'https://chrstphrgrcvllrn.github.io/total-image-size/',
   },
   {
-    name: 'Markdown Viewer',
-    category: 'Code',
-    color: '#f97316',
-    shot: 'markdown',
-    description: 'Read Markdown files and folders as pages, with an outline, font choices and light or dark mode.',
-    url: 'https://chrstphrgrcvllrn.github.io/markdown-viewer/',
-  },
-  {
-    name: 'LinkPad Notes',
-    category: 'Code',
-    color: '#eab308',
-    shot: 'notes',
-    description: 'Jot notes in side-by-side blocks with links, lists, checklists and a calendar, saved in your browser.',
-    url: 'https://chrstphrgrcvllrn.github.io/notes/',
-  },
-  {
     name: 'Export Name Checker',
     category: 'Media',
     color: '#ec4899',
@@ -114,5 +98,14 @@ export const tools = [
     description:
       'Set a focal point or safe box once and see every banner and social size cropped around it, with the CSS to reproduce each one.',
     url: 'https://chrstphrgrcvllrn.github.io/smart-crop-and-resize/',
+  },
+  {
+    name: 'Text Diff',
+    category: 'Code',
+    color: '#f43f5e',
+    shot: 'text-diff',
+    description:
+      'Paste two versions of a text and see every difference by character, word or line, including hidden characters.',
+    url: 'https://chrstphrgrcvllrn.github.io/text-diff/',
   },
 ]
