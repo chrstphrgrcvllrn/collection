@@ -108,4 +108,13 @@ export const tools = [
       'Paste two versions of a text and see every difference by character, word or line, including hidden characters.',
     url: 'https://chrstphrgrcvllrn.github.io/text-diff/',
   },
+  {
+    name: 'Safe Area Checker',
+    category: 'Media',
+    color: '#7c3aed',
+    shot: 'safe-area',
+    description:
+      'See every ad size outlined on one image or video, shade the unsafe areas, and export the guide or each crop.',
+    url: 'https://chrstphrgrcvllrn.github.io/safe-area-checker/',
+  },
 ]
