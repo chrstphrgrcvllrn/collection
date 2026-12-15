@@ -812,3 +812,324 @@ html[data-view='compact'] .thumb .app-badge {
 :root[data-theme='dark'] .shot-dark {
   display: block;
 }
+
+/* ---------- puppy above the search bar ---------- */
+.controls {
+  position: relative;
+}
+
+/* Out of the layout: stands on the top edge of the search bar */
+.dog-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 30px;
+  margin-bottom: -1px;
+  pointer-events: none;
+}
+
+.dog {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 30px;
+  will-change: transform;
+}
+
+.dog svg {
+  display: block;
+  width: 30px;
+  height: 24px;
+}
+
+.dog-flip {
+  transform-origin: 50% 50%;
+}
+
+.dog[data-dir='-1'] .dog-flip {
+  transform: scaleX(-1);
+}
+
+.pose {
+  display: none;
+}
+
+.dog[data-mode='walk'] .pose-stand,
+.dog[data-mode='run'] .pose-stand,
+.dog[data-mode='sit'] .pose-sit,
+.dog[data-mode='lie'] .pose-lie,
+.dog[data-mode='eat'] .pose-eat,
+.dog[data-mode='pee'] .pose-pee {
+  display: inline;
+}
+
+.dog-legs.b {
+  visibility: hidden;
+}
+
+.dog[data-mode='walk'] .dog-legs {
+  animation: dog-step 0.5s steps(1) infinite;
+}
+
+.dog[data-mode='run'] .dog-legs {
+  animation: dog-step 0.22s steps(1) infinite;
+}
+
+.dog-legs.a {
+  animation-name: dog-step-a !important;
+}
+
+.dog-tail {
+  transform-box: fill-box;
+  transform-origin: 100% 100%;
+  animation: dog-wag 0.35s ease-in-out infinite alternate;
+}
+
+.dog-mouth {
+  display: none;
+}
+
+.dog[data-bark='true'] .dog-mouth {
+  display: inline;
+}
+
+.dog-bubble,
+.dog-zzz {
+  position: absolute;
+  display: none;
+  font: 700 9px/1 Inter, system-ui, sans-serif;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.dog-bubble {
+  left: 50%;
+  bottom: 100%;
+  transform: translateX(calc(-50% + var(--shift, 0px)));
+  padding: 2px 5px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.dog[data-bark='true'] .dog-bubble {
+  display: block;
+  animation: dog-pop 0.4s ease-out;
+}
+
+.dog-zzz {
+  left: 70%;
+  bottom: 85%;
+}
+
+.dog[data-mode='lie'] .dog-zzz {
+  display: block;
+  animation: dog-float 2s ease-in-out infinite;
+}
+
+@keyframes dog-step {
+  0% { visibility: hidden; }
+  50% { visibility: visible; }
+}
+
+@keyframes dog-step-a {
+  0% { visibility: visible; }
+  50% { visibility: hidden; }
+}
+
+@keyframes dog-wag {
+  from { transform: rotate(-14deg); }
+  to { transform: rotate(14deg); }
+}
+
+@keyframes dog-pop {
+  from { transform: translateX(calc(-50% + var(--shift, 0px))) scale(0.6); opacity: 0; }
+  to { transform: translateX(calc(-50% + var(--shift, 0px))) scale(1); opacity: 1; }
+}
+
+@keyframes dog-float {
+  0% { transform: translate(0, 0); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translate(6px, -10px); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dog-legs,
+  .dog-tail,
+  .dog-zzz,
+  .dog-bubble {
+    animation: none !important;
+  }
+}
+
+.dog-food {
+  position: absolute;
+  top: 23px;
+  width: 12px;
+  height: auto;
+  animation: dog-drop var(--t, 0.3s) cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+.dog-head {
+  animation: dog-chomp 0.28s steps(1) infinite;
+}
+
+@keyframes dog-drop {
+  from { transform: translateY(var(--fall, 0)); }
+  to { transform: translateY(0); }
+}
+
+@keyframes dog-chomp {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(1px); }
+}
+
+/* jump */
+.dog[data-mode='jump'] .dog-flip svg {
+  animation: dog-jump 0.65s cubic-bezier(0.3, 0.6, 0.5, 1) infinite;
+}
+
+@keyframes dog-jump {
+  0% { transform: translateY(0) scaleY(0.92); }
+  15% { transform: translateY(0) scaleY(0.92); }
+  50% { transform: translateY(-15px) rotate(-6deg); }
+  85% { transform: translateY(0) scaleY(0.92); }
+  100% { transform: translateY(0); }
+}
+
+/* skid */
+.dog[data-mode='slide'] .pose-stand {
+  display: inline;
+}
+
+.dog[data-mode='slide'] .dog-flip svg {
+  transform-origin: 30% 100%;
+  transform: rotate(-14deg);
+}
+
+/* smoke puffs behind the feet while running or skidding */
+.dog-flip {
+  position: relative;
+}
+
+.dog-puff {
+  position: absolute;
+  left: 3px;
+  bottom: 1px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #cfd2d8;
+  opacity: 0;
+  display: none;
+}
+
+.dog[data-mode='run'] .dog-puff,
+.dog[data-mode='slide'] .dog-puff {
+  display: block;
+  animation: dog-smoke 0.55s ease-out infinite;
+}
+
+.dog[data-mode='slide'] .dog-puff {
+  width: 10px;
+  height: 10px;
+  animation-duration: 0.45s;
+}
+
+.dog-puff:nth-of-type(2) { animation-delay: 0.15s; }
+.dog-puff:nth-of-type(3) { animation-delay: 0.3s; }
+
+@keyframes dog-smoke {
+  0% { transform: translate(0, 0) scale(0.4); opacity: 0.85; }
+  100% { transform: translate(-16px, -9px) scale(1.5); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dog-puff,
+  .dog-flip svg {
+    animation: none !important;
+  }
+}
+
+/* ball */
+.dog-ball {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background:
+    linear-gradient(90deg, transparent 40%, rgba(255, 255, 255, 0.92) 40% 58%, transparent 58%),
+    #d64545;
+  box-shadow: inset -1px -1px 0 rgba(0, 0, 0, 0.25);
+  will-change: transform;
+}
+
+/* push: a small lunge towards the ball */
+.dog[data-mode='push'] .pose-stand {
+  display: inline;
+}
+
+.dog[data-mode='push'] .dog-flip svg {
+  animation: dog-lunge 0.45s ease-out;
+}
+
+@keyframes dog-lunge {
+  0% { transform: translateX(0) rotate(0); }
+  35% { transform: translateX(3px) rotate(5deg); }
+  100% { transform: translateX(0) rotate(0); }
+}
+
+/* pee */
+.dog-stream {
+  position: absolute;
+  left: 1px;
+  top: 16px;
+  width: 2px;
+  height: 7px;
+  background: #e8c93a;
+  display: none;
+  animation: dog-stream 0.25s steps(2) infinite;
+}
+
+.dog[data-mode='pee'] .dog-stream {
+  display: block;
+}
+
+@keyframes dog-stream {
+  0% { opacity: 1; transform: scaleY(1); }
+  50% { opacity: 0.7; transform: scaleY(0.85); }
+}
+
+.dog-puddle {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 14px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(232, 201, 58, 0.8);
+  opacity: 0;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+.dog-puddle.on {
+  animation: dog-puddle 10s ease-out forwards;
+}
+
+@keyframes dog-puddle {
+  0% { opacity: 1; transform: scaleX(0.1); }
+  28% { opacity: 1; transform: scaleX(1); }
+  70% { opacity: 1; transform: scaleX(1); }
+  100% { opacity: 0; transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dog-stream {
+    animation: none;
+  }
+}

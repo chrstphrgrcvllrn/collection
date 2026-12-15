@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Toaster } from 'sonner'
+import Dog from './Dog'
 import Icon from './Icon'
 import Shot from './Shot'
 import MarkdownPage from './MarkdownPage'
@@ -156,6 +157,7 @@ export default function App() {
       ) : (
         <>
           <div className="controls">
+            <Dog />
             <label className="search">
               <Icon name="search" />
               <input
