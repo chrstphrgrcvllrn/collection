@@ -859,8 +859,7 @@ html[data-view='compact'] .thumb .app-badge {
 .dog[data-mode='run'] .pose-stand,
 .dog[data-mode='sit'] .pose-sit,
 .dog[data-mode='lie'] .pose-lie,
-.dog[data-mode='eat'] .pose-eat,
-.dog[data-mode='pee'] .pose-pee {
+.dog[data-mode='eat'] .pose-eat {
   display: inline;
 }
 
@@ -914,7 +913,8 @@ html[data-view='compact'] .thumb .app-badge {
   color: var(--text);
 }
 
-.dog[data-bark='true'] .dog-bubble {
+.dog[data-bark='true'] .dog-bubble,
+.dog[data-talk='true'] .dog-bubble {
   display: block;
   animation: dog-pop 0.4s ease-out;
 }
@@ -1083,53 +1083,16 @@ html[data-view='compact'] .thumb .app-badge {
   100% { transform: translateX(0) rotate(0); }
 }
 
-/* pee */
-.dog-stream {
-  position: absolute;
-  left: 1px;
-  top: 16px;
-  width: 2px;
-  height: 7px;
-  background: #e8c93a;
-  display: none;
-  animation: dog-stream 0.25s steps(2) infinite;
+/* wave: a tail-wag burst and a little hop while greeting */
+.dog[data-wave='true'] .dog-tail {
+  animation-duration: 0.14s;
 }
 
-.dog[data-mode='pee'] .dog-stream {
-  display: block;
+.dog[data-wave='true'] .dog-flip svg {
+  animation: dog-hello 0.5s ease-in-out infinite;
 }
 
-@keyframes dog-stream {
-  0% { opacity: 1; transform: scaleY(1); }
-  50% { opacity: 0.7; transform: scaleY(0.85); }
-}
-
-.dog-puddle {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 14px;
-  height: 3px;
-  border-radius: 50%;
-  background: rgba(232, 201, 58, 0.8);
-  opacity: 0;
-  transform: scaleX(0);
-  pointer-events: none;
-}
-
-.dog-puddle.on {
-  animation: dog-puddle 10s ease-out forwards;
-}
-
-@keyframes dog-puddle {
-  0% { opacity: 1; transform: scaleX(0.1); }
-  28% { opacity: 1; transform: scaleX(1); }
-  70% { opacity: 1; transform: scaleX(1); }
-  100% { opacity: 0; transform: scaleX(1); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dog-stream {
-    animation: none;
-  }
+@keyframes dog-hello {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-4px); }
 }

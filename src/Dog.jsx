@@ -11,7 +11,16 @@ const BALL = 9 // px across
 const SLIDE_RUN_MS = 700
 const SLIDE_MS = 700
 const FULL_AFTER = 2 // treats eaten in a row before the puppy is full
-const SAYS = { bark: 'woof!', full: "i'm full!", greet: 'hi, how are you?' }
+const SAYS = { bark: 'woof!', full: "i'm full!", greet: [
+    'hi, how are you?',
+    'sup, dawg?',
+    'try searching something!',
+    "psst, click the gap, i'm hungry",
+  ],
+  ballsay: 'ball is life',
+  wheee: 'wheee!',
+}
+const WAVES = ['greet', 'ballsay', 'wheee'] // these also wag and hop while talking
 
 // Random behaviours: [mode, weight, min seconds, max seconds]
 const BEHAVIOURS = [
@@ -19,11 +28,10 @@ const BEHAVIOURS = [
   ['run', 15, 1, 2.5],
   ['sit', 20, 2, 5],
   ['bark', 10, 1.6, 2.2],
-  ['greet', 9, 2.8, 3.4],
+  ['greet', 45, 2.8, 3.4],
   ['lie', 15, 5, 9],
   ['jump', 12, 1.3, 2.6],
-  ['ball', 14, 7, 7],
-  ['pee', 8, 2.8, 2.8],
+  ['ball', 40, 7, 7],
   ['slide', 9, (SLIDE_RUN_MS + SLIDE_MS) / 1000, (SLIDE_RUN_MS + SLIDE_MS) / 1000],
 ]
 
@@ -58,7 +66,6 @@ export default function Dog() {
   const dog = useRef(null)
   const bubble = useRef(null)
   const ball = useRef(null)
-  const puddle = useRef(null)
   const [foods, setFoods] = useState([])
   const foodRef = useRef([]) // same list, for the animation loop
   const nextId = useRef(0)
@@ -69,9 +76,11 @@ export default function Dog() {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const saved = load()
     const show = (current) => {
-      const says = SAYS[current]
+      const options = SAYS[current]
+      const says = Array.isArray(options) ? options[Math.floor(Math.random() * options.length)] : options
       el.dataset.mode = says ? 'sit' : current
       el.dataset.bark = says ? 'true' : 'false'
+      el.dataset.wave = WAVES.includes(current) ? 'true' : 'false'
       if (says) bubble.current.textContent = says
     }
     el.dataset.dir = String(saved?.dir ?? 1)
@@ -99,6 +108,7 @@ export default function Dog() {
     let until = saved ? last + saved.remaining : 0
     let lastSave = 0
     let eating = null
+    let talkTimer = 0
     let eaten = 0
     let lastEat = 0
     let fullUntil = 0
@@ -153,10 +163,27 @@ export default function Dog() {
       }
       foodRef.current = [...foodRef.current, item]
       setFoods(foodRef.current)
+
+      // cheer for the treat, unless the dog is already saying something or is full
+      if (el.dataset.bark !== 'true' && performance.now() >= fullUntil) {
+        bubble.current.textContent = 'snack time!'
+        el.dataset.talk = 'true'
+        clearTimeout(talkTimer)
+        talkTimer = setTimeout(() => {
+          el.dataset.talk = 'false'
+        }, 1800)
+      }
     }
 
     const start = (now) => {
-      const [next, , min, max] = pick(mode)
+      // chatty follow-ups: after the ball, or after a jump or slide
+      const after = Math.random() < 0.7
+      const [next, , min, max] =
+        mode === 'ball' && after
+          ? ['ballsay', 0, 1.8, 2.2]
+          : (mode === 'jump' || mode === 'slide') && after
+            ? ['wheee', 0, 1.5, 1.9]
+            : pick(mode)
       mode = next
       until = now + rand(min, max) * 1000
       if (mode === 'walk' || mode === 'run' || mode === 'jump') dir = Math.random() < 0.5 ? 1 : -1
@@ -171,15 +198,6 @@ export default function Dog() {
           dir = roomRight >= roomLeft ? 1 : -1
           slideAt = now
         }
-      }
-      if (mode === 'pee') {
-        // the puddle appears behind the dog and stays a while after it leaves
-        const centre = dir > 0 ? x + 1 : x + SIZE - 1
-        const pud = puddle.current
-        pud.style.left = `${(centre - 7).toFixed(1)}px`
-        pud.classList.remove('on')
-        void pud.offsetWidth
-        pud.classList.add('on')
       }
       if (mode === 'ball') {
         pushes = 1 + Math.floor(Math.random() * 3)
@@ -268,11 +286,13 @@ export default function Dog() {
           if (now < nudgeUntil) {
             // mid-push: hold the lunge
           } else if (gap <= 4 && pushes > 0) {
-            bv = dir * rand(120, 190)
+            // friction is exp(-1.6t), so a kick of speed v rolls v / 1.6 px:
+            // launch it so it travels about half the width of the gap
+            bv = dir * 1.6 * ((ballHi - ballLo) / 2) * rand(0.95, 1.05)
             pushes -= 1
             nudgeUntil = now + 450
             show('push')
-            if (pushes === 0) until = Math.min(until, now + 2200)
+            if (pushes === 0) until = Math.min(until, now + 3200)
           } else if (gap <= 4 || (x <= lo && toward < 0) || (x >= hi && toward > 0)) {
             show('sit')
           } else {
@@ -299,7 +319,7 @@ export default function Dog() {
         }
       }
       el.style.transform = `translateX(${x.toFixed(1)}px)`
-      if (el.dataset.bark === 'true') {
+      if (el.dataset.bark === 'true' || el.dataset.talk === 'true') {
         // keep the speech bubble inside the gap, clear of the tabs and buttons
         const w = bubble.current.offsetWidth
         const left = x + SIZE / 2 - w / 2
@@ -320,6 +340,7 @@ export default function Dog() {
       cancelAnimationFrame(frame)
       window.removeEventListener('pagehide', save)
       window.removeEventListener('click', onClick)
+      clearTimeout(talkTimer)
       save()
     }
   }, [])
@@ -331,7 +352,6 @@ export default function Dog() {
 
   return (
     <div className="dog-track" ref={track} aria-hidden="true">
-      <span className="dog-puddle" ref={puddle} />
       <span className="dog-ball" ref={ball} />
       {foods.map((item) => (
         <svg
@@ -362,7 +382,6 @@ export default function Dog() {
           <span className="dog-puff" />
           <span className="dog-puff" />
           <span className="dog-puff" />
-          <span className="dog-stream" />
           <svg viewBox="0 0 15 10" preserveAspectRatio="none" shapeRendering="crispEdges">
             {/* standing: walk and run */}
             <g className="pose pose-stand">
@@ -383,25 +402,6 @@ export default function Dog() {
               <g className="dog-legs b" fill={cream}>
                 <rect x="4" y="7" width="1" height="2" />
                 <rect x="6" y="7" width="1" height="2" />
-              </g>
-            </g>
-            {/* peeing: back leg lifted */}
-            <g className="pose pose-pee">
-              <g className="dog-tail">
-                <rect x="1" y="3" width="1" height="2" fill={brown} />
-              </g>
-              <rect x="2" y="4" width="6" height="3" fill={cream} />
-              <rect x="4" y="4" width="3" height="2" fill={brown} />
-              <rect x="8" y="2" width="5" height="5" fill={cream} />
-              <rect x="12" y="4" width="2" height="2" fill={light} />
-              <rect x="13" y="4" width="1" height="1" fill={ink} />
-              <rect x="10" y="3" width="1" height="1" fill={ink} />
-              <rect x="8" y="2" width="2" height="4" fill={brown} />
-              <g fill={cream}>
-                <rect x="7" y="7" width="1" height="2" />
-                <rect x="5" y="7" width="1" height="2" />
-                <rect x="1" y="6" width="2" height="1" />
-                <rect x="3" y="7" width="1" height="2" />
               </g>
             </g>
             {/* eating: head down */}
