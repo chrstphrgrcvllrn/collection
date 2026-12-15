@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
+import { Toaster } from 'sonner'
 import Icon from './Icon'
+import Shot from './Shot'
+import MarkdownPage from './MarkdownPage'
 import ScriptsPage from './ScriptsPage'
 import { apps } from './apps'
 import { tools } from './tools'
@@ -7,6 +10,7 @@ import { tools } from './tools'
 const tabs = [
   { id: 'tools', label: 'Tools' },
   { id: 'scripts', label: 'Scripts' },
+  { id: 'markdown', label: 'Markdown' },
   { id: 'apps', label: 'Apps' },
 ]
 
@@ -15,6 +19,7 @@ const lists = { tools, apps }
 const tabFromHash = () => {
   const hash = window.location.hash
   if (hash.startsWith('#scripts')) return 'scripts'
+  if (hash.startsWith('#markdown')) return 'markdown'
   if (hash.startsWith('#apps')) return 'apps'
   return 'tools'
 }
@@ -24,13 +29,19 @@ export default function App() {
   const [tab, setTab] = useState(tabFromHash)
   const [scriptId, setScriptId] = useState(scriptFromHash)
   const [query, setQuery] = useState('')
-  const [category, setCategory] = useState('All')
   const searchRef = useRef(null)
   const [theme, setTheme] = useState(
     () =>
       document.documentElement.dataset.theme ??
       (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
   )
+  const [compact, setCompact] = useState(() => {
+    try {
+      return localStorage.getItem('view') === 'compact'
+    } catch {
+      return false
+    }
+  })
   const nextTheme = theme === 'dark' ? 'light' : 'dark'
 
   const toggleTheme = () => {
@@ -43,13 +54,26 @@ export default function App() {
     setTheme(nextTheme)
   }
 
+  const toggleCompact = () => {
+    const next = !compact
+    try {
+      localStorage.setItem('view', next ? 'compact' : 'comfortable')
+    } catch {
+      // storage blocked: the choice lasts until reload
+    }
+    setCompact(next)
+  }
+
+  useEffect(() => {
+    document.documentElement.dataset.view = compact ? 'compact' : 'comfortable'
+  }, [compact])
+
   // Keep the tab in the URL (#scripts) so it can be linked, and follow back/forward
   useEffect(() => {
     const onHashChange = () => {
       setTab(tabFromHash())
       setScriptId(scriptFromHash())
       setQuery('')
-      setCategory('All')
       window.scrollTo(0, 0)
     }
     window.addEventListener('hashchange', onHashChange)
@@ -74,21 +98,18 @@ export default function App() {
 
   const items = lists[tab] ?? tools
   const noun = tab === 'apps' ? 'apps' : 'tools'
-  const categories = ['All', ...new Set(items.map((item) => item.category))]
   const term = query.trim().toLowerCase()
-  const visible = items.filter(
-    (tool) =>
-      (category === 'All' || tool.category === category) &&
-      `${tool.name} ${tool.description} ${tool.category}`.toLowerCase().includes(term),
+  const visible = items.filter((tool) =>
+    `${tool.name} ${tool.description} ${tool.category}`.toLowerCase().includes(term),
   )
 
   const reset = () => {
     setQuery('')
-    setCategory('All')
   }
 
   return (
     <main>
+      <Toaster theme={theme} position="bottom-center" />
       <nav className="topbar" aria-label="Sections">
         <div role="tablist" className="tabs">
           {tabs.map(({ id, label }) => (
@@ -103,19 +124,35 @@ export default function App() {
             </button>
           ))}
         </div>
-        <button
-          type="button"
-          className="theme"
-          onClick={toggleTheme}
-          aria-label={`Switch to ${nextTheme} mode`}
-          title={`Switch to ${nextTheme} mode`}
-        >
-          <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
-        </button>
+        <div className="topbar-actions">
+          {!((tab === 'scripts' || tab === 'markdown') && scriptId) && (
+            <button
+              type="button"
+              className="view"
+              aria-pressed={compact}
+              onClick={toggleCompact}
+              aria-label="Compact view"
+              title="Compact view"
+            >
+              <Icon name="grid" />
+            </button>
+          )}
+          <button
+            type="button"
+            className="theme"
+            onClick={toggleTheme}
+            aria-label={`Switch to ${nextTheme} mode`}
+            title={`Switch to ${nextTheme} mode`}
+          >
+            <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
+          </button>
+        </div>
       </nav>
 
       {tab === 'scripts' ? (
         <ScriptsPage id={scriptId} />
+      ) : tab === 'markdown' ? (
+        <MarkdownPage id={scriptId} />
       ) : (
         <>
           <div className="controls">
@@ -131,18 +168,6 @@ export default function App() {
               />
               <kbd>/</kbd>
             </label>
-            <div className="filters" role="group" aria-label="Filter by category">
-              {categories.map((name) => (
-                <button
-                  key={name}
-                  type="button"
-                  aria-pressed={category === name}
-                  onClick={() => setCategory(name)}
-                >
-                  {name}
-                </button>
-              ))}
-            </div>
           </div>
 
           {visible.length > 0 ? (
@@ -150,14 +175,7 @@ export default function App() {
               {visible.map((tool) => (
                 <li key={tool.url} style={{ '--tool': tool.color }}>
                   <a className="card" href={tool.url} target="_blank" rel="noreferrer">
-                    <img
-                      className="shot"
-                      src={`${import.meta.env.BASE_URL}shots/${tool.shot}.jpg`}
-                      alt=""
-                      width="800"
-                      height="500"
-                      loading="lazy"
-                    />
+                    <Shot src={`shots/${tool.shot}.jpg`} />
                     <div className="body">
                       <span className="open">
                         <Icon name="arrow" />

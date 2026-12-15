@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
+import { toast } from 'sonner'
 import AppBadge from './AppBadge'
 import Icon from './Icon'
+import Shot from './Shot'
 import { scripts } from './scripts'
 
 const asset = (path) => `${import.meta.env.BASE_URL}${path}`
@@ -27,7 +29,7 @@ function Code({ code }) {
   return <code>{parts}</code>
 }
 
-function CopyButton({ text }) {
+export function CopyButton({ text }) {
   const [copied, setCopied] = useState(false)
   const timer = useRef(null)
 
@@ -47,6 +49,7 @@ function CopyButton({ text }) {
       document.execCommand('copy')
       area.remove()
     }
+    toast.success('Copied to clipboard')
     setCopied(true)
     clearTimeout(timer.current)
     timer.current = setTimeout(() => setCopied(false), 1800)
@@ -119,14 +122,7 @@ function ScriptCards() {
         <li key={script.id} style={{ '--tool': '#3e63dd' }}>
           <a className="card" href={`#scripts/${script.id}`}>
             <div className="thumb">
-              <img
-                className="shot"
-                src={asset(script.thumb)}
-                alt=""
-                width="800"
-                height="500"
-                loading="lazy"
-              />
+              <Shot src={script.thumb} />
               <AppBadge app={script.app} />
             </div>
             <div className="body">

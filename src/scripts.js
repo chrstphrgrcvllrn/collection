@@ -72,7 +72,7 @@ export const scripts = [
         caption:
           'What it does: one canvas with four frames in, four JPGs out, sized to the target.',
         width: 1200,
-        height: 585,
+        height: 535,
       },
       {
         src: 'shots/frames-dialog.jpg',

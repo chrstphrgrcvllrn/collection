@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photoshop Progress</title>
+<style>
+:root{
+  --bg:#f6f5f2; --card:#ffffff; --ink:#1d1d1f; --muted:#6b6b70; --line:#e4e2dc;
+  --accent:#2f6fed; --done:#1f9d55; --current:#2f6fed; --warn:#c77700; --fail:#d43c3c; --skip:#8a8a8f;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#141416; --card:#1e1e21; --ink:#f2f2f4; --muted:#9a9aa1; --line:#2e2e33;
+    --accent:#6b9bff; --done:#3ccf7a; --current:#6b9bff; --warn:#f0a43a; --fail:#ff6b6b; --skip:#77777e; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+header{padding:20px 24px 0;max-width:1200px;margin:0 auto}
+h1{font-size:20px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:13px}
+.tabs{display:flex;gap:4px;margin-top:16px;border-bottom:1px solid var(--line)}
+.tab{background:none;border:0;padding:10px 14px;font:inherit;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab.on{color:var(--ink);border-color:var(--accent);font-weight:600}
+main{max-width:1200px;margin:0 auto;padding:20px 24px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.top{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;margin-bottom:16px}
+.pct{font-size:40px;font-weight:700;line-height:1}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .4s}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:14px;font-size:13px}
+.meta b{display:block;color:var(--muted);font-weight:500;font-size:12px}
+.steps{list-style:none;margin:0;padding:0}
+.step{display:grid;grid-template-columns:28px 1fr auto;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}
+.step:last-child{border-bottom:0}
+.dot{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;background:var(--skip)}
+.s-done .dot{background:var(--done)} .s-current .dot{background:var(--current);box-shadow:0 0 0 4px color-mix(in srgb,var(--current) 25%,transparent)}
+.s-failed .dot{background:var(--fail)} .s-pending .dot{background:transparent;border:2px solid var(--line);color:var(--muted)}
+.step h3{margin:0;font-size:15px} .step p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.badge{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.b-done{color:var(--done);border-color:var(--done)} .b-current{color:var(--current);border-color:var(--current)}
+.b-failed,.b-Failed{color:var(--fail);border-color:var(--fail)} .b-Warning{color:var(--warn);border-color:var(--warn)} .b-OK{color:var(--done);border-color:var(--done)}
+.grid2{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
+@media (max-width:800px){.grid2{grid-template-columns:1fr}}
+h2{font-size:15px;margin:0 0 10px}
+.log{list-style:none;margin:0;padding:0;font-size:13px;max-height:420px;overflow:auto}
+.log li{padding:6px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:48px 1fr;gap:8px}
+.log time{color:var(--muted);font-variant-numeric:tabular-nums}
+.l-warn{color:var(--warn)} .l-error{color:var(--fail)}
+.issues{margin:12px 0 0;padding:12px;border-radius:8px;background:color-mix(in srgb,var(--fail) 10%,transparent);font-size:13px}
+.issues:empty{display:none}
+.group{margin-bottom:24px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.thumb{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:zoom-in}
+.thumb .img{aspect-ratio:4/3;background:repeating-conic-gradient(var(--line) 0 25%,transparent 0 50%) 0 0/16px 16px;display:grid;place-items:center}
+.thumb img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.thumb .cap{padding:10px 12px;font-size:13px}
+.thumb .cap b{display:block;font-size:14px;margin-bottom:2px;word-break:break-all}
+.thumb .row{display:flex;justify-content:space-between;gap:8px;color:var(--muted);align-items:center;margin-top:4px}
+.empty{color:var(--muted);padding:40px;text-align:center}
+.box{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;place-items:center;padding:20px;z-index:9;cursor:zoom-out}
+.box.on{display:grid} .box img{max-width:100%;max-height:85vh} .box p{color:#fff;text-align:center;font-size:14px}
+label.auto{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Photoshop Progress</h1>
+  <div class="sub" id="updated">Waiting for Claude to start…</div>
+  <nav class="tabs">
+    <button class="tab on" data-tab="progress">Progress</button>
+    <button class="tab" data-tab="images">Images</button>
+  </nav>
+</header>
+<main>
+  <section id="progress"></section>
+  <section id="images" hidden></section>
+</main>
+<div class="box" id="box"><div><img id="boxImg" alt=""><p id="boxCap"></p></div></div>
+
+<script src="progress-data.js"></script>
+<script>
+(function(){
+  var D = window.PROGRESS || null;
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
+
+  // Tabs (remembered across auto-refresh)
+  var tab = (location.hash||"").slice(1) || store("pp-tab") || "progress";
+  function show(t){
+    tab=t; document.querySelectorAll(".tab").forEach(function(b){b.classList.toggle("on",b.dataset.tab==t);});
+    document.getElementById("progress").hidden = t!="progress";
+    document.getElementById("images").hidden = t!="images";
+    store("pp-tab",t); history.replaceState(null,"","#"+t);
+  }
+  document.querySelectorAll(".tab").forEach(function(b){b.onclick=function(){show(b.dataset.tab);};});
+
+  if(!D){
+    document.getElementById("progress").innerHTML='<div class="card empty">No progress yet. Claude will fill this in when a job starts.</div>';
+    document.getElementById("images").innerHTML='<div class="card empty">No images yet.</div>';
+    show(tab); setTimeout(function(){location.reload();},5000); return;
+  }
+
+  var steps = D.steps||[];
+  var psds = D.psds||[];
+  var psdDone=0; psds.forEach(function(p){ if(p.status=="done"||p.status=="skipped"||p.status=="failed") psdDone+=1; else if(p.status=="current") psdDone+=0.5; });
+  var psdFrac = psds.length ? psdDone/psds.length : 0.5;
+  var curPsd = psds.filter(function(p){return p.status=="current";})[0];
+  // Step 1 (the tasks) is done PSD by PSD, so its share follows the PSD list.
+  var doneN=0; steps.forEach(function(s){ if(s.status=="done"||s.status=="skipped") doneN+=1; else if(s.status=="current") doneN+=(String(s.id)=="1"?psdFrac:0.5); });
+  var pct = steps.length? Math.round(doneN/steps.length*100) : 0;
+  if(D.finished) pct=100;
+  var cur = steps.filter(function(s){return s.status=="current";})[0];
+  var issues = [];
+  steps.forEach(function(s){ if(s.status=="failed") issues.push("Step "+s.id+" ("+s.name+") failed"+(s.note?": "+s.note:"")); });
+  psds.forEach(function(p){ if(p.status=="failed"||p.status=="skipped") issues.push(p.name+" "+p.status+(p.note?": "+p.note:"")); });
+  (D.images||[]).forEach(function(im){ if(im.status=="Failed"||im.status=="Warning") issues.push(im.label+": "+im.status+(im.note?" — "+im.note:"")); });
+
+  document.getElementById("title").textContent = (D.psd||"Photoshop") + (D.task? " — "+D.task : "");
+  document.title = pct+"% · "+(D.psd||"Photoshop Progress");
+  document.getElementById("updated").innerHTML = "Last update: "+esc(D.updated||"")+' &nbsp;·&nbsp; <label class="auto" style="display:inline-flex"><input type="checkbox" id="auto"> Auto refresh</label>';
+
+  var h='<div class="card"><div class="top"><div><div class="pct">'+pct+'%</div><div class="sub">'+
+    (D.finished?"All steps finished":(cur?"Now: Step "+cur.id+" — "+esc(cur.name)+(curPsd?" · "+esc(curPsd.name)+" ("+(psds.indexOf(curPsd)+1)+" of "+psds.length+")":""):"Not started"))+'</div></div>'+
+    '<div class="badge '+(D.finished?"b-done":"b-current")+'">'+(D.finished?"Finished":"In progress")+'</div></div>'+
+    '<div class="bar"><i style="width:'+pct+'%"></i></div>'+
+    '<div class="meta"><div><b>PSD</b>'+esc(D.psd)+'</div><div><b>Task</b>'+esc(D.task||"—")+'</div><div><b>Job prefix</b>'+esc(D.prefix||"—")+'</div></div>'+
+    '<div class="issues">'+(issues.length?"<b>Issues</b><br>"+issues.map(esc).join("<br>"):"")+'</div></div>';
+
+  if(psds.length){
+    var nDone=psds.filter(function(p){return p.status=="done";}).length;
+    h+='<div class="card" style="margin-top:16px"><h2>PSDs · '+nDone+' of '+psds.length+' done</h2><ul class="steps">';
+    psds.forEach(function(p,i){
+      var st=p.status||"pending";
+      h+='<li class="step s-'+st+'"><span class="dot">'+(st=="done"?"✓":st=="failed"?"!":st=="skipped"?"–":(i+1))+'</span><div><h3>'+esc(p.name)+'</h3>'+
+        (p.note?'<p>'+esc(p.note)+'</p>':'')+'</div><span class="badge b-'+st+'">'+st+'</span></li>';
+    });
+    h+='</ul></div>';
+  }
+  h+='<div class="grid2" style="margin-top:16px"><div class="card"><h2>Steps</h2><ul class="steps">';
+  steps.forEach(function(s){
+    var st=s.status||"pending";
+    h+='<li class="step s-'+st+'"><span class="dot">'+(st=="done"?"✓":st=="failed"?"!":st=="skipped"?"–":s.id)+'</span><div><h3>Step '+esc(s.id)+' — '+esc(s.name)+'</h3>'+
+      (s.note?'<p>'+esc(s.note)+'</p>':'')+'</div><span class="badge b-'+st+'">'+st+'</span></li>';
+  });
+  h+='</ul></div><div class="card"><h2>Activity</h2><ul class="log">';
+  var log=(D.log||[]).slice().reverse();
+  if(!log.length) h+='<li><span></span><span class="sub">Nothing yet</span></li>';
+  log.forEach(function(l){ h+='<li class="l-'+esc(l.level||"info")+'"><time>'+esc(l.time)+'</time><span>'+esc(l.text)+'</span></li>'; });
+  h+='</ul></div></div>';
+  document.getElementById("progress").innerHTML=h;
+
+  // Images tab
+  var groups={}, order=[];
+  (D.images||[]).forEach(function(im){ var g=im.group||"Images"; if(!groups[g]){groups[g]=[];order.push(g);} groups[g].push(im); });
+  var bust = "?v="+encodeURIComponent(D.updated||Date.now());
+  var ih="";
+  if(!order.length) ih='<div class="card empty">No images yet. Before, comparison and export pictures will show here.</div>';
+  order.forEach(function(g){
+    ih+='<div class="group"><h2>'+esc(g)+'</h2><div class="thumbs">';
+    groups[g].forEach(function(im){
+      ih+='<div class="thumb" data-src="'+esc(im.path)+bust+'" data-cap="'+esc(im.label)+'"><div class="img"><img loading="lazy" src="'+esc(im.path)+bust+'" alt="'+esc(im.label)+'"></div>'+
+        '<div class="cap"><b>'+esc(im.label)+'</b><div class="row"><span>'+esc([im.px,im.size].filter(Boolean).join(" · "))+'</span>'+
+        (im.status?'<span class="badge b-'+esc(im.status)+'">'+esc(im.status)+'</span>':'')+'</div>'+
+        (im.note?'<div class="sub" style="margin-top:4px">'+esc(im.note)+'</div>':'')+'</div></div>';
+    });
+    ih+='</div></div>';
+  });
+  document.getElementById("images").innerHTML=ih;
+  document.querySelectorAll(".thumb").forEach(function(t){
+    t.onclick=function(){ document.getElementById("boxImg").src=t.dataset.src; document.getElementById("boxCap").textContent=t.dataset.cap; document.getElementById("box").classList.add("on"); };
+  });
+  document.getElementById("box").onclick=function(){this.classList.remove("on");};
+
+  show(tab);
+
+  // Auto refresh every 5 seconds while the job is running (pauses while an image is open)
+  var auto=document.getElementById("auto");
+  var on = store("pp-auto"); auto.checked = on===null ? !D.finished : on=="1";
+  auto.onchange=function(){store("pp-auto",auto.checked?"1":"0");};
+  setInterval(function(){ if(auto.checked && !document.getElementById("box").classList.contains("on")) location.reload(); },5000);
+})();
+</script>
+</body>
+</html>

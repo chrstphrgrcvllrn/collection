@@ -653,3 +653,162 @@ h2 {
 .tok-path {
   color: var(--tok-path);
 }
+
+.scenario {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border, rgb(128 128 128 / 0.25));
+}
+.scenario h3 {
+  margin: 0 0 0.25rem;
+}
+.scenario .command-row {
+  margin: 0.5rem 0;
+}
+
+.section-tabs {
+  width: fit-content;
+  max-width: 100%;
+  margin: 24px 0 16px;
+  overflow-x: auto;
+}
+
+.section-tabs button {
+  flex: none;
+}
+
+.scenario-shots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.scenario-shots img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.scenario-shots figcaption {
+  margin-top: 6px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.scenario-shots figcaption b {
+  color: var(--text);
+}
+
+.scenario-shots .result img {
+  border-color: #3e63dd;
+}
+
+.view {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  padding: 0;
+}
+
+.view svg {
+  width: 20px;
+}
+
+.topbar-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* Compact view: more, smaller cards (card lists only, not the detail pages) */
+html[data-view='compact'] main > ul {
+  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+}
+
+html[data-view='compact'] .card {
+  gap: 10px;
+  padding: 10px;
+  border-radius: 14px;
+}
+
+html[data-view='compact'] .shot {
+  border-radius: 8px;
+}
+
+html[data-view='compact'] .body h2 {
+  margin-bottom: 4px;
+  font-size: 0.92rem;
+}
+
+html[data-view='compact'] .card p {
+  display: none;
+}
+
+html[data-view='compact'] .tag {
+  font-size: 0.72rem;
+}
+
+html[data-view='compact'] .open {
+  width: 14px;
+}
+
+html[data-view='compact'] .thumb .app-badge {
+  top: 6px;
+  left: 6px;
+  transform: scale(0.8);
+  transform-origin: top left;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.icon-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.icon-btn:hover {
+  border-color: var(--muted);
+}
+
+.icon-btn:focus-visible {
+  outline: 2px solid #3e63dd;
+  outline-offset: 2px;
+}
+
+/* Card thumbnails: show the light or dark picture to match the theme */
+.shot-dark {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .shot-light {
+    display: none;
+  }
+
+  :root:not([data-theme='light']) .shot-dark {
+    display: block;
+  }
+}
+
+:root[data-theme='dark'] .shot-light {
+  display: none;
+}
+
+:root[data-theme='dark'] .shot-dark {
+  display: block;
+}
